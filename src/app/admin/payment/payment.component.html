@@ -1,0 +1,79 @@
+<div class="page-container">
+    <header class="page-hero">
+        <div class="hero-bg-orb orb-1"></div>
+        <div class="hero-bg-orb orb-2"></div>
+        <div class="hero-content">
+            <div class="hero-left">
+                <div class="hero-badge">
+                    <span class="material-symbols-outlined">payments</span>
+                    Settlements
+                </div>
+                <h1 class="hero-title">Payment Overview</h1>
+                <p class="hero-subtitle">Track and manage your platform settlements and shop distributions.</p>
+            </div>
+            <div class="hero-right">
+                <div class="hero-date-card">
+                    <span class="material-symbols-outlined hero-date-icon">trending_up</span>
+                    <div class="hero-date-info">
+                        <span class="hero-date-label">Status</span>
+                        <span class="hero-date-value">Live Tracking</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="card">
+        <div class="table-responsive">
+            <div *ngIf="isLoading" class="loading-state">
+                <span class="material-symbols-outlined spin">refresh</span>
+                Loading payments...
+            </div>
+            <div *ngIf="error" class="error-state">
+                <span class="material-symbols-outlined">error</span>
+                {{ error }}
+            </div>
+
+            <table class="data-table" *ngIf="!isLoading && !error">
+                <thead>
+                    <tr>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th>Commission</th>
+                        <th>Shop Amount</th>
+                        <th>Settlement</th>
+                        <th class="text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngIf="payments.length === 0">
+                        <td colspan="6" class="empty-row">
+                            <span class="material-symbols-outlined">payments</span>
+                            No payments found.
+                        </td>
+                    </tr>
+                    <tr *ngFor="let pay of payments">
+                        <td class="amount-cell">₹{{ pay.totalAmount?.toFixed(2) }}</td>
+                        <td>
+                            <span class="status-badge" [attr.data-status]="pay.paymentStatus">
+                                <span class="dot"></span>
+                                {{ pay.paymentStatus }}
+                            </span>
+                        </td>
+                        <td class="text-muted">₹{{ pay.platformCommissionAmount?.toFixed(2) }}</td>
+                        <td class="font-medium">₹{{ pay.shopAmount?.toFixed(2) }}</td>
+                        <td>
+                            <span class="status-badge" [attr.data-status]="pay.settlementStatus">
+                                <span class="dot"></span>
+                                {{ pay.settlementStatus }}
+                            </span>
+                        </td>
+                        <td class="text-right">
+                            <button class="btn-action" (click)="viewDetails(pay)">View</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

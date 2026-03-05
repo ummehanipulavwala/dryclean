@@ -1,0 +1,149 @@
+<div class="monitor-container">
+    <div class="signin-wrapper">
+        <!-- Left Side: Branding/Illustration -->
+        <div class="left-panel">
+            <div class="brand-content">
+                <h1>Freshness<br>Redefined.</h1>
+                <p>Experience the ultimate convenience with our premium dry cleaning service.</p>
+
+                <div class="illustration">
+                    <!-- Premium Laundry SVG Illustration -->
+                    <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="clothGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#f0f4f8;stop-opacity:1" />
+                            </linearGradient>
+                            <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur in="SourceAlpha" stdDeviation="10" />
+                                <feOffset dx="0" dy="10" result="offsetblur" />
+                                <feComponentTransfer>
+                                    <feFuncA type="linear" slope="0.2" />
+                                </feComponentTransfer>
+                                <feMerge>
+                                    <feMergeNode />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        <!-- Basket -->
+                        <path d="M100 250 L300 250 L280 350 L120 350 Z" fill="#ffffff" opacity="0.3" />
+                        <rect x="90" y="240" width="220" height="20" rx="10" fill="#ffffff" opacity="0.5" />
+                        <!-- Clothes in basket -->
+                        <path d="M120 250 Q150 180 200 220 Q250 180 280 250" fill="url(#clothGrad)" stroke="#fff"
+                            stroke-width="2" />
+                        <circle cx="150" cy="220" r="15" fill="#a18cd1" opacity="0.4" />
+                        <circle cx="250" cy="210" r="10" fill="#fbc2eb" opacity="0.4" />
+                        <!-- Bubbles/Sparkles -->
+                        <circle cx="320" cy="180" r="8" fill="#fff" opacity="0.6">
+                            <animate attributeName="opacity" values="0.6;0.2;0.6" dur="3s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="80" cy="200" r="5" fill="#fff" opacity="0.4">
+                            <animate attributeName="opacity" values="0.4;0.1;0.4" dur="2s" repeatCount="indefinite" />
+                        </circle>
+                        <path d="M340 150 L350 160 M340 160 L350 150" stroke="#fff" stroke-width="3"
+                            stroke-linecap="round" opacity="0.8" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Form -->
+        <div class="right-panel">
+            <div class="form-container">
+                <h2>Welcome back</h2>
+                <p class="subtitle">Enter your credentials to access your account</p>
+
+                <form [formGroup]="signinForm" (ngSubmit)="onSubmit()">
+                    <div class="input-group">
+                        <label for="email">Email Address</label>
+                        <div class="input-wrapper">
+                            <input type="email" id="email" formControlName="email" placeholder="name@company.com"
+                                [ngClass]="{ 'is-invalid': submitted && f['email'].errors }" />
+                            <div class="icon-suffix">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path
+                                        d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
+                                    </path>
+                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                        <div *ngIf="submitted && f['email'].errors" class="error-message">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                            <span *ngIf="f['email'].errors['required']">Email is required</span>
+                            <span *ngIf="f['email'].errors['email']">Enter a valid email address</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <div class="input-wrapper">
+                            <input [type]="hidePassword ? 'password' : 'text'" id="password" formControlName="password"
+                                placeholder="••••••••"
+                                [ngClass]="{ 'is-invalid': submitted && f['password'].errors }" />
+                            <div class="icon-suffix pointer" (click)="togglePasswordVisibility()">
+                                <svg *ngIf="hidePassword" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                                    </path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                                <svg *ngIf="!hidePassword" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </div>
+                        </div>
+                        <div *ngIf="submitted && f['password'].errors" class="error-message">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                            <span *ngIf="f['password'].errors['required']">Password is required</span>
+                            <span *ngIf="f['password'].errors['minlength']">Password must be at least 6
+                                characters</span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <label class="remember-me">
+                            <input type="checkbox">
+                            Remember me
+                        </label>
+                        <a href="javascript:void(0)" class="forgot-password">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" [disabled]="loading" class="btn-submit">
+                        <span *ngIf="loading" class="spinner"></span>
+                        {{ loading ? 'Signing in...' : 'Sign In' }}
+                    </button>
+
+                    <div class="divider">or continue with</div>
+
+                    <div class="social-login">
+                        <button type="button" class="btn-social google">
+                            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                            Google
+                        </button>
+                    </div>
+
+                    <p class="signup-text">Don't have an account? <a routerLink="/signup">Sign up</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

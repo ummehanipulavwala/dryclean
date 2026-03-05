@@ -1,0 +1,179 @@
+<div class="page-container">
+    <!-- Modern Hero Header -->
+    <header class="page-hero">
+        <div class="hero-bg-orb orb-1"></div>
+        <div class="hero-bg-orb orb-2"></div>
+        <div class="hero-content">
+            <div class="hero-left">
+                <div class="hero-badge">
+                    <span class="material-symbols-outlined">local_laundry_service</span>
+                    Admin Panel
+                </div>
+                <h1 class="hero-title">Orders Dashboard</h1>
+                <p class="hero-subtitle">Track, manage and monitor all your laundry orders in real-time.</p>
+            </div>
+            <div class="hero-right">
+                <div class="hero-date-card">
+                    <span class="material-symbols-outlined hero-date-icon">calendar_today</span>
+                    <div class="hero-date-info">
+                        <span class="hero-date-label">Today</span>
+                        <span class="hero-date-value">{{ today }}</span>
+                    </div>
+                </div>
+                <button class="btn-refresh" (click)="fetchOrders()">
+                    <span class="material-symbols-outlined">refresh</span>
+                    Refresh
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Error/Loading states -->
+    <div class="loading-state" *ngIf="isLoading">
+        <div class="loader"></div>
+        <p>Fetching orders history...</p>
+    </div>
+
+    <div class="error-state" *ngIf="error">
+        <span class="material-symbols-outlined">error</span>
+        <p>{{ error }}</p>
+        <button (click)="fetchOrders()" class="btn-primary">Retry</button>
+    </div>
+
+    <ng-container *ngIf="!isLoading && !error">
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div *ngFor="let stat of stats" class="stat-card" [style.--color-main]="stat.color">
+                <div class="stat-card-accent"></div>
+                <div class="stat-top">
+                    <div class="stat-icon-box">{{ stat.icon }}</div>
+                    <span class="stat-change-pill" [class.positive]="stat.trend >= 0">
+                        <span class="material-symbols-outlined">{{ stat.trend >= 0 ? 'trending_up' : 'trending_down'
+                            }}</span>
+                        {{ stat.trend >= 0 ? '+' : '' }}{{ stat.trend }}%
+                    </span>
+                </div>
+                <div class="stat-body">
+                    <span class="stat-value">{{ stat.value }}</span>
+                    <span class="stat-label">{{ stat.title }}</span>
+                </div>
+                <div class="stat-bar">
+                    <div class="stat-bar-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card recent-orders">
+            <div class="card-header">
+                <h3 class="card-title">Recent Orders</h3>
+                <button class="btn-ghost" *ngIf="orders.length > 0">View All</button>
+            </div>
+
+            <div class="table-responsive" *ngIf="orders.length > 0">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Schedule</th>
+                            <th>Items</th>
+                            <th>Pickup Address</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let order of orders">
+                            <!-- DISPLAY MODE -->
+                            <ng-container *ngIf="editingOrderId !== order._id">
+                                <td class="order-id" [title]="order._id">#{{ order._id.substring(order._id.length - 6)
+                                    }}
+                                </td>
+                                <td class="font-bold">
+                                    {{ order.customer.firstName }} {{ order.customer.lastName }}
+                                </td>
+                                <td>
+                                    <div class="schedule-cell">
+                                        <span class="schedule-date">{{ order.pickupSchedule.date }}</span>
+                                        <span class="schedule-time">{{ order.pickupSchedule.timeSlot }}</span>
+                                    </div>
+                                </td>
+                                <td class="items-cell" [title]="getItemSummary(order.items)">
+                                    {{ getItemSummary(order.items) }}
+                                </td>
+                                <td>
+                                    <div class="address-cell" [title]="order.pickupAddress">
+                                        <span>{{ order.pickupAddress }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-badge" [attr.data-status]="order.orderStatus">
+                                        {{ order.orderStatus }}
+                                    </span>
+                                </td>
+                                <td class="amount"><strong>₹{{ order.totalAmount }}</strong></td>
+                                <td class="text-right">
+                                    <div class="action-group">
+                                        <button class="icon-action-btn edit" title="Edit Order"
+                                            (click)="startEdit(order)">
+                                            <span class="material-symbols-outlined">edit</span>
+                                        </button>
+                                        <button class="icon-action-btn delete" title="Delete Order"
+                                            (click)="deleteOrder(order._id)">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </ng-container>
+
+                            <!-- EDIT MODE -->
+                            <ng-container *ngIf="editingOrderId === order._id">
+                                <td class="order-id">#{{ order._id.substring(order._id.length - 6) }}</td>
+                                <td><input type="text" [(ngModel)]="editForm.customer.firstName" class="edit-input">
+                                </td>
+                                <td>
+                                    <div class="schedule-cell">
+                                        <input type="text" [(ngModel)]="editForm.pickupSchedule.date"
+                                            class="edit-input compact">
+                                        <input type="text" [(ngModel)]="editForm.pickupSchedule.timeSlot"
+                                            class="edit-input compact">
+                                    </div>
+                                </td>
+                                <td class="items-cell">Summary...</td>
+                                <td><input type="text" [(ngModel)]="editForm.pickupAddress" class="edit-input"></td>
+                                <td>
+                                    <select [(ngModel)]="editForm.orderStatus" class="edit-input">
+                                        <option value="Pending">Pending</option>
+                                        <option value="Active">Active</option>
+                                        <option value="Processing">Processing</option>
+                                        <option value="Completed">Completed</option>
+                                        <option value="Delivered">Delivered</option>
+                                    </select>
+                                </td>
+                                <td><input type="number" [(ngModel)]="editForm.totalAmount" class="edit-input"></td>
+                                <td class="text-right">
+                                    <div class="action-group">
+                                        <button class="icon-action-btn save" title="Save" (click)="saveEdit(order._id)">
+                                            <span class="material-symbols-outlined">check</span>
+                                        </button>
+                                        <button class="icon-action-btn cancel" title="Cancel" (click)="cancelEdit()">
+                                            <span class="material-symbols-outlined">close</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </ng-container>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div *ngIf="orders.length === 0" class="empty-state-container">
+                <div class="empty-state">
+                    <span class="material-symbols-outlined">shopping_cart_off</span>
+                    <p>No orders found in history.</p>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+</div>

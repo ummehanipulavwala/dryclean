@@ -1,0 +1,110 @@
+<div class="dashboard-content">
+    <header class="page-hero">
+        <div class="hero-bg-orb orb-1"></div>
+        <div class="hero-bg-orb orb-2"></div>
+        <div class="hero-content">
+            <div class="hero-left">
+                <div class="hero-badge">
+                    <span class="material-symbols-outlined">analytics</span>
+                    Overview
+                </div>
+                <h1 class="hero-title">Business Dashboard</h1>
+                <p class="hero-subtitle">Welcome back! Here's what's happening with your dry cleaning business today.
+                </p>
+            </div>
+            <div class="hero-right">
+                <div class="hero-date-card">
+                    <span class="material-symbols-outlined hero-date-icon">calendar_today</span>
+                    <div class="hero-date-info">
+                        <span class="hero-date-label">Today</span>
+                        <span class="hero-date-value">{{ today | date:'mediumDate' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Stats Overview -->
+    <div class="stats-grid">
+        <div *ngFor="let stat of stats" class="stat-card" [style.--bg-soft]="stat.color + '15'"
+            [style.--color-main]="stat.color"
+            [style.--stat-gradient]="'linear-gradient(90deg, ' + stat.color + ', transparent)'">
+            <div class="stat-header">
+                <div class="stat-icon-box">
+                    {{ stat.icon }}
+                </div>
+                <span class="stat-trend" [class.positive]="stat.trend > 0" [class.negative]="stat.trend < 0">
+                    {{ stat.trend > 0 ? '↑' : '↓' }} {{ Math.abs(stat.trend) }}%
+                </span>
+            </div>
+            <div class="stat-body">
+                <span class="stat-label">{{ stat.title }}</span>
+                <span class="stat-value">{{ stat.value }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="content-grid">
+        <!-- Recent Orders -->
+        <div class="card recent-orders">
+            <div class="card-header">
+                <h3 class="card-title">Recent Orders</h3>
+                <button class="btn-ghost">View All</button>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Status</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let order of recentOrders">
+                            <td class="order-id">#{{ order.id }}</td>
+                            <td>
+                                <div class="customer-cell">
+                                    <div class="avatar-sm">{{ order.customer.charAt(0) }}</div>
+                                    <span>{{ order.customer }}</span>
+                                </div>
+                            </td>
+                            <td>{{ order.service }}</td>
+                            <td>
+                                <span class="status-badge" [attr.data-status]="order.status">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td class="amount"><strong>{{ order.amount }}</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Right Side: Theme & popular Services -->
+        <div class="side-content">
+            <!-- Popular Services -->
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Popular Services</h3>
+                </div>
+                <div class="service-feed">
+                    <div *ngFor="let srv of popularServices" class="service-row">
+                        <div class="srv-info">
+                            <span class="srv-label">{{ srv.name }}</span>
+                            <span class="srv-data">{{ srv.percent }}%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" [style.width]="srv.percent + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

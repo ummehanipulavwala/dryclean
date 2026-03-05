@@ -1,0 +1,47 @@
+<div class="page-container">
+    <header class="page-hero">
+        <div class="hero-bg-orb orb-1"></div>
+        <div class="hero-bg-orb orb-2"></div>
+        <div class="hero-content">
+            <div class="hero-left">
+                <div class="hero-badge">
+                    <span class="material-symbols-outlined">category</span>
+                    Admin Panel
+                </div>
+                <h1 class="hero-title">Service Management</h1>
+                <p class="hero-subtitle">Define and manage the laundry services and pricing tiers on your platform.</p>
+            </div>
+            <div class="hero-right">
+                <button class="btn-refresh">
+                    <span class="material-symbols-outlined">add</span>
+                    Add Service
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Service Name</th>
+                        <th>Price Range</th>
+                        <th>Category</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let srv of services">
+                        <td class="font-bold">{{ srv.name }}</td>
+                        <td>{{ srv.price }}</td>
+                        <td>{{ srv.category }}</td>
+                        <td class="text-right">
+                            <button class="btn-action">Edit</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

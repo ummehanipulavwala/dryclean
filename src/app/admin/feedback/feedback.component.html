@@ -1,0 +1,50 @@
+<div class="page-container">
+    <header class="page-hero">
+        <div class="hero-bg-orb orb-1"></div>
+        <div class="hero-bg-orb orb-2"></div>
+        <div class="hero-content">
+            <div class="hero-left">
+                <div class="hero-badge">
+                    <span class="material-symbols-outlined">reviews</span>
+                    Admin Panel
+                </div>
+                <h1 class="hero-title">Customer Feedback</h1>
+                <p class="hero-subtitle">Read and manage what your customers are saying about your services.</p>
+            </div>
+            <div class="hero-right">
+                <button class="retry-btn" (click)="fetchFeedbacks()">
+                    <span class="material-symbols-outlined">refresh</span>
+                    Refresh
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading feedback...</p>
+    </div>
+
+    <div *ngIf="error" class="error-state">
+        <p>{{ error }}</p>
+        <button (click)="fetchFeedbacks()" class="retry-btn">Retry</button>
+    </div>
+
+    <div *ngIf="!loading && !error" class="feedback-grid">
+        <div *ngFor="let fb of feedbacks" class="feedback-card">
+            <div class="fb-header">
+                <span class="fb-customer">{{ fb.userId?.name || (fb.userId?.firstName + ' ' + (fb.userId?.lastName ||
+                    '')) }}</span>
+                <span class="fb-date">{{ fb.createdAt | date:'yyyy-MM-dd' }}</span>
+            </div>
+            <div class="fb-rating">
+                <span *ngFor="let i of [1,2,3,4,5]" class="star" [class.filled]="i <= fb.rating">★</span>
+            </div>
+            <p class="fb-comment">"{{ fb.comment }}"</p>
+        </div>
+
+        <div *ngIf="feedbacks.length === 0" class="no-data">
+            <p>No feedback available yet.</p>
+        </div>
+    </div>
+</div>

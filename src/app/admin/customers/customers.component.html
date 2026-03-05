@@ -1,0 +1,131 @@
+<div class="page-container">
+    <header class="page-hero">
+        <div class="hero-bg-orb orb-1"></div>
+        <div class="hero-bg-orb orb-2"></div>
+        <div class="hero-content">
+            <div class="hero-left">
+                <div class="hero-badge">
+                    <span class="material-symbols-outlined">group</span>
+                    Management
+                </div>
+                <h1 class="hero-title">Customer</h1>
+                <p class="hero-subtitle">View and manage your registered customer base and their details.</p>
+            </div>
+            <div class="hero-right">
+                <button class="btn-refresh" (click)="fetchCustomers()">
+                    <span class="material-symbols-outlined">refresh</span>
+                    Refresh
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Error/Loading states -->
+    <div class="loading-state" *ngIf="isLoading">
+        <div class="loader"></div>
+        <p>Fetching amazing customers...</p>
+    </div>
+
+    <div class="error-state" *ngIf="error">
+        <span class="material-symbols-outlined">error</span>
+        <p>{{ error }}</p>
+        <button (click)="fetchCustomers()" class="btn-primary">Retry</button>
+    </div>
+
+    <!-- Main Customer Management Table -->
+    <div class="table-section" *ngIf="!isLoading && !error">
+        <div class="card">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Email</th>
+                            <th>Contact</th>
+                            <th>Address</th>
+                            <th>City</th>
+                            <th>State</th>
+                            <th>Pin</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let customer of customers" class="customer-row">
+                            <!-- DISPLAY MODE -->
+                            <ng-container *ngIf="editingCustomerId !== customer._id">
+                                <td class="font-bold">{{ customer.name }}</td>
+                                <td class="text-sm">{{ customer.email }}</td>
+                                <td class="text-sm">{{ customer.phone || 'N/A' }}</td>
+                                <td class="text-xs">{{ customer.address || 'N/A' }}</td>
+                                <td class="text-sm">{{ customer.city || 'N/A' }}</td>
+                                <td class="text-sm">{{ customer.state || 'N/A' }}</td>
+                                <td class="text-sm">{{ customer.pincode || 'N/A' }}</td>
+                                <td>
+                                    <span class="status-pill-premium" [class.active]="customer.status === 'Active'">
+                                        <span class="dot" *ngIf="customer.status === 'Active'"></span>
+                                        {{ customer.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="date-cell">
+                                        {{ customer.joined }}
+                                    </div>
+                                </td>
+                                <td class="text-right">
+                                    <div class="action-group">
+                                        <button class="icon-action-btn edit" title="Edit Customer"
+                                            (click)="startEdit(customer)">
+                                            <span class="material-symbols-outlined">edit</span>
+                                        </button>
+                                        <button class="icon-action-btn delete" title="Delete Customer"
+                                            (click)="deleteCustomer(customer._id)">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </ng-container>
+
+                            <!-- EDIT MODE -->
+                            <ng-container *ngIf="editingCustomerId === customer._id">
+                                <td><input type="text" [(ngModel)]="editForm.name" class="edit-input compact"></td>
+                                <td><input type="email" [(ngModel)]="editForm.email" class="edit-input compact"></td>
+                                <td><input type="text" [(ngModel)]="editForm.phone" class="edit-input compact"></td>
+                                <td><input type="text" [(ngModel)]="editForm.address" class="edit-input compact"></td>
+                                <td><input type="text" [(ngModel)]="editForm.city" class="edit-input compact"></td>
+                                <td><input type="text" [(ngModel)]="editForm.state" class="edit-input compact"></td>
+                                <td><input type="text" [(ngModel)]="editForm.pincode" class="edit-input compact"></td>
+                                <td>
+                                    <select [(ngModel)]="editForm.status" class="edit-select compact">
+                                        <option value="Active">Active</option>
+                                        <option value="Inactive">Inactive</option>
+                                    </select>
+                                </td>
+                                <td class="text-muted text-xs">{{ customer.joined }}</td>
+                                <td class="text-right">
+                                    <div class="action-group">
+                                        <button class="icon-action-btn save" title="Save"
+                                            (click)="saveEdit(customer._id)">
+                                            <span class="material-symbols-outlined">check</span>
+                                        </button>
+                                        <button class="icon-action-btn cancel" title="Cancel" (click)="cancelEdit()">
+                                            <span class="material-symbols-outlined">close</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </ng-container>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="!isLoading && !error && customers.length === 0" class="empty-state-container">
+        <div class="empty-state">
+            <span class="material-symbols-outlined">group_off</span>
+            <p>No customers found matching your criteria.</p>
+        </div>
+    </div>
+</div>
