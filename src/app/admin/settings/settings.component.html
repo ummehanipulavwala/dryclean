@@ -1,17 +1,148 @@
-<div class="page-container">
-    <h2 class="page-title">Settings</h2>
-
-    <div class="settings-sections">
-        <div class="card">
-            <h3>General Configuration</h3>
-            <div class="setting-item">
-                <label>System Email</label>
-                <input type="email" value="admin@dryclean.com">
-            </div>
-            <div class="setting-item">
-                <label>Maintenance Mode</label>
-                <input type="checkbox">
-            </div>
+<div class="page-container settings-page">
+    <header class="settings-header">
+        <div class="header-info">
+            <h1 class="page-title">Settings</h1>
+            <p class="page-subtitle">Manage your system configurations, security, and preferences.</p>
         </div>
+        <button class="btn-primary save-btn" (click)="saveChanges()">
+            <span class="material-symbols-outlined">save</span>
+            Save Changes
+        </button>
+    </header>
+
+    <div class="settings-grid">
+        <!-- Sidebar Navigation -->
+        <aside class="settings-nav">
+            <a href="javascript:void(0)" class="nav-item" [class.active]="activeTab === 'general'"
+                (click)="setActiveTab('general')">
+                <span class="material-symbols-outlined">settings_suggest</span>
+                General
+            </a>
+            <a href="javascript:void(0)" class="nav-item" [class.active]="activeTab === 'security'"
+                (click)="setActiveTab('security')">
+                <span class="material-symbols-outlined">security</span>
+                Security
+            </a>
+            <a href="javascript:void(0)" class="nav-item" [class.active]="activeTab === 'notifications'"
+                (click)="setActiveTab('notifications')">
+                <span class="material-symbols-outlined">notifications</span>
+                Notifications
+            </a>
+            <a href="javascript:void(0)" class="nav-item" [class.active]="activeTab === 'appearance'"
+                (click)="setActiveTab('appearance')">
+                <span class="material-symbols-outlined">palette</span>
+                Appearance
+            </a>
+        </aside>
+
+        <!-- Main Settings Content -->
+        <main class="settings-content">
+            <!-- General Settings Section -->
+            <section class="settings-card" *ngIf="activeTab === 'general'">
+                <div class="card-header">
+                    <h3 class="card-title">General Configuration</h3>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <label>System Name</label>
+                        <input type="text" [(ngModel)]="settings.systemName">
+                    </div>
+                    <div class="input-group">
+                        <label>Admin Support Email</label>
+                        <input type="email" [(ngModel)]="settings.supportEmail">
+                    </div>
+                    <div class="input-group">
+                        <label>Business Address</label>
+                        <textarea rows="3" [(ngModel)]="settings.businessAddress"></textarea>
+                    </div>
+                    <div class="toggle-group">
+                        <div class="toggle-info">
+                            <span class="toggle-label">Maintenance Mode</span>
+                            <span class="toggle-desc">When enabled, the user application will be inaccessible.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" [(ngModel)]="settings.maintenanceMode">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Security Settings Section -->
+            <section class="settings-card" *ngIf="activeTab === 'security'">
+                <div class="card-header">
+                    <h3 class="card-title">Security Settings</h3>
+                </div>
+                <div class="card-body">
+                    <div class="toggle-group">
+                        <div class="toggle-info">
+                            <span class="toggle-label">Two-Factor Authentication</span>
+                            <span class="toggle-desc">Add an extra layer of security to your account.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" [(ngModel)]="settings.twoFactorAuth">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    <div class="input-group">
+                        <label>Session Timeout (minutes)</label>
+                        <input type="number" [(ngModel)]="settings.sessionTimeout">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notification Settings Section -->
+            <section class="settings-card" *ngIf="activeTab === 'notifications'">
+                <div class="card-header">
+                    <h3 class="card-title">System Notifications</h3>
+                </div>
+                <div class="card-body">
+                    <div class="toggle-group">
+                        <div class="toggle-info">
+                            <span class="toggle-label">Email Notifications</span>
+                            <span class="toggle-desc">Receive email alerts for new orders and payments.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" [(ngModel)]="settings.emailNotifications">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-group">
+                        <div class="toggle-info">
+                            <span class="toggle-label">Push Notifications</span>
+                            <span class="toggle-desc">Enable real-time push alerts in the browser.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" [(ngModel)]="settings.pushNotifications">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Appearance Settings Section -->
+            <section class="settings-card" *ngIf="activeTab === 'appearance'">
+                <div class="card-header">
+                    <h3 class="card-title">Interface Appearance</h3>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <label>System Theme</label>
+                        <select [(ngModel)]="settings.theme" class="settings-select">
+                            <option value="light">Light Theme</option>
+                            <option value="dark">Dark Theme</option>
+                            <option value="system">System Default</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Language</label>
+                        <select [(ngModel)]="settings.language" class="settings-select">
+                            <option value="en">English (US)</option>
+                            <option value="hi">Hindi</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+        </main>
     </div>
 </div>

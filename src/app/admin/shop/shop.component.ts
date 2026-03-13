@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../auth.service';
+import { ToastService } from '../../toast.service';
 
 @Component({
     selector: 'app-shop',
@@ -16,6 +17,14 @@ export class ShopComponent implements OnInit {
     error = '';
     editingShopId: string | null = null;
     editForm: any = {};
+    allServices: any[] = [];
+
+    // Details Modal State
+    viewingShop: any = null;
+    viewingServiceDetail: any = null;
+
+    // Edit Shop Modal State
+    isEditingShop = false;
 
     // Add Shop Form State
     isAddingShop = false;
@@ -29,13 +38,27 @@ export class ShopComponent implements OnInit {
         shopAddress: '',
         pincode: '',
         location: '',
-        commissionPercentage: 10
+        commissionPercentage: 10,
+        services: [] as string[]
     };
 
-    constructor(private authService: AuthService) { }
+    constructor(
+        private authService: AuthService,
+        private toastService: ToastService
+    ) { }
 
     ngOnInit(): void {
         this.loadShops();
+        this.loadAllServices();
+    }
+
+    loadAllServices(): void {
+        this.authService.getAllAdminServices().subscribe({
+            next: (res) => {
+                this.allServices = res.data.services;
+            },
+            error: (err) => console.error('Error fetching services:', err)
+        });
     }
 
     loadShops(): void {
@@ -75,13 +98,29 @@ export class ShopComponent implements OnInit {
             shopAddress: '',
             pincode: '',
             location: '',
-            commissionPercentage: 10
+            commissionPercentage: 10,
+            services: []
         };
+    }
+
+    toggleService(serviceId: string, target: 'new' | 'edit'): void {
+        const targetList = target === 'new' ? this.newShop.services : this.editForm.services;
+        const index = targetList.indexOf(serviceId);
+        if (index > -1) {
+            targetList.splice(index, 1);
+        } else {
+            targetList.push(serviceId);
+        }
+    }
+
+    isServiceSelected(serviceId: string, target: 'new' | 'edit'): boolean {
+        const targetList = target === 'new' ? this.newShop.services : this.editForm.services;
+        return targetList?.includes(serviceId);
     }
 
     submitShop(): void {
         if (!this.newShop.email || !this.newShop.password || !this.newShop.shopName || !this.newShop.ownerName || !this.newShop.phone) {
-            alert('Please fill in all required fields (Email, Password, Owner Name, Shop Name, and Phone).');
+            this.toastService.warning('Please fill in all required fields');
             return;
         }
 
@@ -89,33 +128,62 @@ export class ShopComponent implements OnInit {
         this.authService.adminCreateShop(this.newShop).subscribe({
             next: (response) => {
                 if (response.success) {
-                    alert('Shop created successfully!');
+                    this.toastService.success('Shop created successfully!');
                     this.closeAddForm();
                     this.loadShops(); // Refresh the list
                 } else {
-                    alert(response.message || 'Error creating shop');
+                    this.toastService.error(response.message || 'Error creating shop');
                 }
                 this.isSubmitting = false;
             },
             error: (err) => {
                 console.error('Error creating shop:', err);
-                alert(err.error?.message || 'Failed to create shop account');
+                this.toastService.error(err.error?.message || 'Failed to create shop account');
                 this.isSubmitting = false;
             }
         });
     }
 
     startEdit(shop: any): void {
-        this.editingShopId = shop.id;
-        this.editForm = { ...shop };
+        this.editingShopId = shop.id || shop._id;
+        this.editForm = {
+            ...shop,
+            services: shop.services ? shop.services.map((s: any) => s._id || s.id || s) : []
+        };
+        this.isEditingShop = true;
     }
 
     cancelEdit(): void {
+        this.isEditingShop = false;
         this.editingShopId = null;
         this.editForm = {};
     }
 
-    saveEdit(id: string): void {
+    viewShopDetails(shop: any): void {
+        this.viewingShop = shop;
+    }
+
+    closeViewDetails(): void {
+        this.viewingShop = null;
+    }
+
+    openServiceDetail(service: any): void {
+        this.viewingServiceDetail = service;
+    }
+
+    closeServiceDetail(): void {
+        this.viewingServiceDetail = null;
+    }
+
+    getServicesArray(services: any): string[] {
+        if (!services) return [];
+        if (Array.isArray(services)) return services;
+        if (typeof services === 'string') return services.split(',').map(s => s.trim());
+        return [String(services)];
+    }
+
+    saveEdit(): void {
+        const id = this.editingShopId;
         if (!id) return;
 
         // Clean up metadata before sending to backend
@@ -124,18 +192,28 @@ export class ShopComponent implements OnInit {
         this.authService.updateShop(id, updateData).subscribe({
             next: (response) => {
                 if (response.success) {
-                    this.editingShopId = null;
+                    this.toastService.success('Shop updated successfully!');
+                    this.cancelEdit();
                     this.loadShops();
                 } else {
-                    alert('Failed to update shop: ' + (response.message || 'Unknown error'));
+                    this.toastService.error('Failed to update shop: ' + (response.message || 'Unknown error'));
                 }
             },
             error: (err) => {
                 console.error('Update failed:', err);
                 const errorMsg = err.error?.message || err.message || 'Unknown error';
-                alert(`Error updating shop: ${errorMsg}`);
+                this.toastService.error(`Error updating shop: ${errorMsg}`);
             }
         });
+    }
+
+    getImageUrl(imagePath: string): string {
+        if (!imagePath || imagePath === 'null' || imagePath === 'undefined') {
+            return 'images/service_icon.png'; // Fallback icon path 
+        }
+        if (imagePath.startsWith('http')) return imagePath;
+        const cleanPath = imagePath.startsWith('/') ? imagePath.substring(1) : imagePath;
+        return `http://localhost:3000/${cleanPath}`;
     }
 
     deleteShop(id: string): void {
@@ -145,14 +223,15 @@ export class ShopComponent implements OnInit {
             this.authService.deleteShop(id).subscribe({
                 next: (response) => {
                     if (response.success) {
+                        this.toastService.success('Shop deleted successfully!');
                         this.loadShops();
                     } else {
-                        alert(response.message || 'Failed to delete shop');
+                        this.toastService.error(response.message || 'Failed to delete shop');
                     }
                 },
                 error: (err) => {
                     console.error('Delete failed:', err);
-                    alert(err.error?.message || 'Error deleting shop');
+                    this.toastService.error(err.error?.message || 'Error deleting shop');
                 }
             });
         }

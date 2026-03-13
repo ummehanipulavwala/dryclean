@@ -41,80 +41,41 @@
                         <th>Owner Name</th>
                         <th>Phone</th>
                         <th>Email</th>
-                        <th>Shop Address</th>
-                        <th>Pincode</th>
-                        <th>Location</th>
                         <th>Status</th>
-                        <th>Available Services</th>
-                        <th>Commission %</th>
                         <th>Total Orders</th>
+                        <th>Shop Details</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr *ngFor="let shop of shops">
-                        <!-- DISPLAY MODE -->
-                        <ng-container *ngIf="editingShopId !== shop.id">
-                            <td class="font-mono text-xs">{{ shop.id | slice: -6 }}</td>
-                            <td class="font-medium">{{ shop.shopName }}</td>
-                            <td>{{ shop.ownerName }}</td>
-                            <td>{{ shop.phone }}</td>
-                            <td>{{ shop.email }}</td>
-                            <td>{{ shop.shopAddress }}</td>
-                            <td>{{ shop.pincode }}</td>
-                            <td>{{ shop.location }}</td>
-                            <td>
-                                <span class="status-pill" [class.active]="shop.status === 'Active'">
-                                    {{ shop.status }}
-                                </span>
-                            </td>
-                            <td class="services-cell text-sm">{{ shop.availableServices }}</td>
-                            <td class="text-center">{{ shop.commissionPercentage }}%</td>
-                            <td class="text-center font-semibold">{{ shop.totalOrders }}</td>
-                            <td class="text-right">
-                                <div class="action-group">
-                                    <button class="icon-action-btn edit" title="Edit Shop" (click)="startEdit(shop)">
-                                        <span class="material-symbols-outlined">edit</span>
-                                    </button>
-                                    <button class="icon-action-btn delete" title="Delete Shop"
-                                        (click)="deleteShop(shop.id || shop._id)">
-                                        <span class="material-symbols-outlined">delete</span>
-                                    </button>
-                                </div>
-                            </td>
-                        </ng-container>
-
-                        <!-- EDIT MODE -->
-                        <ng-container *ngIf="editingShopId === (shop.id || shop._id)">
-                            <td class="font-mono text-xs">{{ (shop.id || shop._id) | slice: -6 }}</td>
-                            <td><input type="text" [(ngModel)]="editForm.shopName" class="edit-input"></td>
-                            <td><input type="text" [(ngModel)]="editForm.ownerName" class="edit-input"></td>
-                            <td><input type="text" [(ngModel)]="editForm.phone" class="edit-input"></td>
-                            <td><input type="email" [(ngModel)]="editForm.email" class="edit-input"></td>
-                            <td><textarea [(ngModel)]="editForm.shopAddress" class="edit-input compact"></textarea></td>
-                            <td><input type="text" [(ngModel)]="editForm.pincode" class="edit-input compact"></td>
-                            <td><input type="text" [(ngModel)]="editForm.location" class="edit-input compact"></td>
-                            <td>
-                                <select [(ngModel)]="editForm.status" class="edit-input">
-                                    <option value="Active">Active</option>
-                                    <option value="Inactive">Inactive</option>
-                                </select>
-                            </td>
-                            <td class="text-xs text-muted">Services...</td>
-                            <td><input type="number" [(ngModel)]="editForm.commissionPercentage"
-                                    class="edit-input compact"></td>
-                            <td class="text-center">{{ shop.totalOrders }}</td>
-                            <td class="text-right">
-                                <div class="action-group">
-                                    <button class="icon-action-btn save" title="Save" (click)="saveEdit(shop.id)">
-                                        <span class="material-symbols-outlined">check</span>
-                                    </button>
-                                    <button class="icon-action-btn cancel" title="Cancel" (click)="cancelEdit()">
-                                        <span class="material-symbols-outlined">close</span>
-                                    </button>
-                                </div>
-                            </td>
-                        </ng-container>
+                        <td class="font-mono text-xs">{{ (shop.id || shop._id) | slice: -6 }}</td>
+                        <td class="font-medium">{{ shop.shopName }}</td>
+                        <td>{{ shop.ownerName }}</td>
+                        <td>{{ shop.phone }}</td>
+                        <td>{{ shop.email }}</td>
+                        <td>
+                            <span class="status-pill" [class.active]="shop.status === 'Active'">
+                                {{ shop.status }}
+                            </span>
+                        </td>
+                        <td class="text-center font-semibold">{{ shop.totalOrders }}</td>
+                        <td class="text-center">
+                            <button class="btn-view" (click)="viewShopDetails(shop)">
+                                <span class="material-symbols-outlined">visibility</span> View
+                            </button>
+                        </td>
+                        <td class="text-right">
+                            <div class="action-group">
+                                <button class="icon-action-btn edit" title="Edit Shop" (click)="startEdit(shop)">
+                                    <span class="material-symbols-outlined">edit</span>
+                                </button>
+                                <button class="icon-action-btn delete" title="Delete Shop"
+                                    (click)="deleteShop(shop.id || shop._id)">
+                                    <span class="material-symbols-outlined">delete</span>
+                                </button>
+                            </div>
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -188,6 +149,18 @@
                             <input type="number" [(ngModel)]="newShop.commissionPercentage" name="commissionPercentage"
                                 min="0" max="100">
                         </div>
+                        <div class="form-group">
+                            <label>Link Services</label>
+                            <div class="services-selection-grid">
+                                <div *ngFor="let service of allServices" class="service-checkbox-item"
+                                    [class.selected]="isServiceSelected(service.serviceId, 'new')"
+                                    (click)="toggleService(service.serviceId, 'new')">
+                                    <span class="material-symbols-outlined">{{ isServiceSelected(service.serviceId,
+                                        'new') ? 'check_box' : 'check_box_outline_blank' }}</span>
+                                    <span>{{ service.serviceName }}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -200,5 +173,194 @@
                 </div>
             </form>
         </div>
+    </div>
+</div>
+
+<!-- View Details Modal Overlay -->
+<div class="modal-overlay" *ngIf="viewingShop" (click)="closeViewDetails()">
+    <div class="modal-card details-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2 class="modal-title">{{ viewingShop.shopName }} Details</h2>
+            <button class="btn-close" (click)="closeViewDetails()">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="modal-body p-6">
+            <div class="details-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Shop Address</span>
+                    <span class="detail-value">{{ viewingShop.shopAddress || 'N/A' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Location</span>
+                    <span class="detail-value">{{ viewingShop.location || 'N/A' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Pincode</span>
+                    <span class="detail-value">{{ viewingShop.pincode || 'N/A' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Commission Percentage</span>
+                    <span class="detail-value">{{ viewingShop.commissionPercentage }}%</span>
+                </div>
+                <div class="detail-item full-width">
+                    <span class="detail-label">Available Services</span>
+                    <div class="services-list-container">
+                        <button class="service-btn-item" *ngFor="let service of viewingShop.services"
+                            (click)="openServiceDetail(service)">
+                            <div class="service-mini-thumb" *ngIf="service.image">
+                                <img [src]="getImageUrl(service.image)" [alt]="service.name"
+                                    onerror="this.src='images/service_icon.png'">
+                            </div>
+                            <div class="service-mini-icon" *ngIf="!service.image">
+                                <span class="material-symbols-outlined">category</span>
+                            </div>
+                            <span class="service-name-text">{{ service.name }}</span>
+                            <span class="material-symbols-outlined ms-auto text-xs opacity-50">arrow_forward_ios</span>
+                        </button>
+                        <div *ngIf="!viewingShop.services || viewingShop.services.length === 0"
+                            class="empty-state-mini">
+                            <span class="material-symbols-outlined opacity-50">info</span>
+                            <span>No services linked</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Service Detail Modal Overlay -->
+<div class="modal-overlay service-detail-overlay" *ngIf="viewingServiceDetail" (click)="closeServiceDetail()">
+    <div class="modal-card service-detail-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2 class="modal-title">Service Details</h2>
+            <button class="btn-close" (click)="closeServiceDetail()">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="service-detail-content" style="padding: 2rem;">
+                <div class="service-image-container" *ngIf="viewingServiceDetail.image"
+                    style="width: 100%; height: 250px; border-radius: 16px; overflow: hidden; margin-bottom: 1.5rem; border: 1px solid var(--border-subtle);">
+                    <img [src]="getImageUrl(viewingServiceDetail.image)" [alt]="viewingServiceDetail.name"
+                        style="width: 100%; height: 100%; object-fit: cover;"
+                        onerror="this.src='images/service_icon.png'">
+                </div>
+                <div class="service-info-content">
+                    <div class="detail-item" style="margin-bottom: 1.5rem;">
+                        <span class="detail-label"
+                            style="display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem;">Service
+                            Name</span>
+                        <h3 class="detail-value" style="font-size: 1.5rem; color: var(--text-main); margin: 0;">{{
+                            viewingServiceDetail.name }}</h3>
+                    </div>
+                    <div class="detail-item" style="margin-bottom: 1.5rem;">
+                        <span class="detail-label"
+                            style="display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem;">Description</span>
+                        <p class="detail-value"
+                            style="font-size: 1rem; color: var(--text-main); line-height: 1.6; margin: 0;">{{
+                            viewingServiceDetail.description || 'No description available' }}</p>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label"
+                            style="display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem;">Status</span>
+                        <span class="status-pill" [class.active]="viewingServiceDetail.isActive"
+                            style="display: inline-block;">
+                            {{ viewingServiceDetail.isActive ? 'Active' : 'Inactive' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Edit Shop Modal Overlay -->
+<div class="modal-overlay" *ngIf="isEditingShop" (click)="cancelEdit()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2 class="modal-title">Edit Shop</h2>
+            <button class="btn-close" (click)="cancelEdit()">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <form (ngSubmit)="saveEdit()" class="modal-form">
+            <div class="form-grid">
+                <!-- User Account Section -->
+                <div class="form-section">
+                    <h3 class="section-title">Account Info</h3>
+                    <div class="form-group">
+                        <label>Owner Name</label>
+                        <input type="text" [(ngModel)]="editForm.ownerName" name="editOwnerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" [(ngModel)]="editForm.email" name="editEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" [(ngModel)]="editForm.phone" name="editPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select [(ngModel)]="editForm.status" name="editStatus" class="edit-input"
+                            style="padding: 0.75rem 1rem; border-radius: 10px; border: 1px solid var(--border-base); background: var(--bg-input); color: var(--text-main); font-size: 0.875rem;">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Shop Details Section -->
+                <div class="form-section">
+                    <h3 class="section-title">Shop Information</h3>
+                    <div class="form-group">
+                        <label>Shop Name</label>
+                        <input type="text" [(ngModel)]="editForm.shopName" name="editShopName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Shop Address</label>
+                        <textarea [(ngModel)]="editForm.shopAddress" name="editShopAddress"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Pincode</label>
+                            <input type="text" [(ngModel)]="editForm.pincode" name="editPincode">
+                        </div>
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" [(ngModel)]="editForm.location" name="editLocation">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Commission Percentage (%)</label>
+                        <input type="number" [(ngModel)]="editForm.commissionPercentage" name="editCommission" min="0"
+                            max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Link Services</label>
+                        <div class="services-selection-grid">
+                            <div *ngFor="let service of allServices" class="service-checkbox-item"
+                                [class.selected]="isServiceSelected(service.serviceId, 'edit')"
+                                (click)="toggleService(service.serviceId, 'edit')">
+                                <span class="material-symbols-outlined">{{ isServiceSelected(service.serviceId, 'edit')
+                                    ? 'check_box' : 'check_box_outline_blank' }}</span>
+                                <span>{{ service.serviceName }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" (click)="cancelEdit()">Cancel</button>
+                <button type="submit" class="btn-primary">
+                    <span>Save Changes</span>
+                </button>
+            </div>
+        </form>
     </div>
 </div>

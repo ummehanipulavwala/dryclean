@@ -99,7 +99,7 @@
     }
 }
 
-.retry-btn {
+.btn-refresh {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
@@ -115,8 +115,33 @@
     backdrop-filter: blur(10px);
 }
 
-.retry-btn:hover {
+.btn-refresh:hover {
     background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+}
+
+.btn-refresh .material-symbols-outlined {
+    font-size: 1.1rem;
+}
+
+.retry-btn {
+    /* Existing style for retry button in body if needed, but standardizing to btn-refresh elsewhere */
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: #3b82f6;
+    border: none;
+    color: #fff;
+    padding: 0.65rem 1.35rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.retry-btn:hover {
+    background: #2563eb;
     transform: translateY(-2px);
 }
 

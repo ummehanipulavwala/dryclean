@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../auth.service';
 import { Router } from '@angular/router';
+import { ToastService } from '../../toast.service';
 
 @Component({
     selector: 'app-customers',
@@ -20,7 +21,8 @@ export class CustomersComponent implements OnInit {
 
     constructor(
         private authService: AuthService,
-        private router: Router
+        private router: Router,
+        private toastService: ToastService
     ) { }
 
     ngOnInit(): void {
@@ -88,13 +90,14 @@ export class CustomersComponent implements OnInit {
         this.authService.updateUser(id, updateData).subscribe({
             next: (response) => {
                 console.log('Update success:', response);
+                this.toastService.success('Customer updated successfully');
                 this.editingCustomerId = null;
                 this.fetchCustomers(); // Refresh list to show updated data
             },
             error: (err) => {
                 console.error('Update failed. Full error:', err);
                 const errorMsg = err.error?.message || err.message || 'Unknown error';
-                alert(`Failed to update customer details.\n\nReason: ${errorMsg}`);
+                this.toastService.error(`Failed to update customer: ${errorMsg}`);
             }
         });
     }
@@ -110,12 +113,13 @@ export class CustomersComponent implements OnInit {
             this.authService.deleteUser(id).subscribe({
                 next: (response) => {
                     console.log('Delete success:', response);
+                    this.toastService.success('Customer deleted successfully');
                     this.fetchCustomers(); // Refresh list
                 },
                 error: (err) => {
                     console.error('Delete failed. Full error:', err);
                     const errorMsg = err.error?.message || err.message || 'Unknown error';
-                    alert(`Failed to delete customer.\n\nReason: ${errorMsg}`);
+                    this.toastService.error(`Failed to delete customer: ${errorMsg}`);
                 }
             });
         }

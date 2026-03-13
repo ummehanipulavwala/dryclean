@@ -2,38 +2,38 @@
     <!-- Sidebar -->
     <aside class="sidebar">
         <div class="sidebar-header">
-            <div class="logo-box">
+            <div class="logo-box" routerLink="/admin/dashboard" style="cursor: pointer;">
                 <img src="images/Logo.png" class="logo-img">
                 <span class="logo-text">DryClean</span>
             </div>
         </div>
 
         <nav class="sidebar-nav">
-            <a routerLink="dashboard" routerLinkActive="active" class="nav-item">
+            <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
                 <span class="material-symbols-outlined nav-icon">dashboard</span>
                 <span class="nav-label">Dashboard</span>
             </a>
-            <a routerLink="customers" routerLinkActive="active" class="nav-item">
+            <a routerLink="/admin/customers" routerLinkActive="active" class="nav-item">
                 <span class="material-symbols-outlined nav-icon">group</span>
                 <span class="nav-label">Customers</span>
             </a>
-            <a routerLink="shop" routerLinkActive="active" class="nav-item">
+            <a routerLink="/admin/shop" routerLinkActive="active" class="nav-item">
                 <span class="material-symbols-outlined nav-icon">storefront</span>
                 <span class="nav-label">Shop</span>
             </a>
-            <a routerLink="orders" routerLinkActive="active" class="nav-item">
+            <a routerLink="/admin/orders" routerLinkActive="active" class="nav-item">
                 <span class="material-symbols-outlined nav-icon">receipt_long</span>
                 <span class="nav-label">Orders</span>
             </a>
-            <a routerLink="payment" routerLinkActive="active" class="nav-item">
+            <a routerLink="/admin/payment" routerLinkActive="active" class="nav-item">
                 <span class="material-symbols-outlined nav-icon">payments</span>
                 <span class="nav-label">Payment</span>
             </a>
-            <a routerLink="feedback" routerLinkActive="active" class="nav-item">
+            <a routerLink="/admin/feedback" routerLinkActive="active" class="nav-item">
                 <span class="material-symbols-outlined nav-icon">reviews</span>
                 <span class="nav-label">Feedback</span>
             </a>
-            <a routerLink="services" routerLinkActive="active" class="nav-item">
+            <a routerLink="/admin/services" routerLinkActive="active" class="nav-item">
                 <span class="material-symbols-outlined nav-icon">category</span>
                 <span class="nav-label">Services</span>
             </a>
@@ -47,9 +47,102 @@
                 <h2 class="page-title">Dashboard</h2>
             </div>
             <div class="nav-right">
-                <div class="search-bar">
-                    <span class="material-symbols-outlined search-icon">search</span>
-                    <input type="text" placeholder="Search anything...">
+                <div class="search-bar-container">
+                    <div class="search-bar" [class.active]="showResults">
+                        <span class="material-symbols-outlined search-icon" (click)="performSearch(searchQuery)"
+                            style="cursor: pointer;">search</span>
+                        <input type="text" [(ngModel)]="searchQuery" (input)="onSearchChange(searchQuery)"
+                            placeholder="Search anything..." (focus)="showResults = !!searchQuery">
+                        <button *ngIf="searchQuery" class="clear-search" (click)="clearSearch()">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+
+                    <!-- Search Results Dropdown -->
+                    <div class="search-dropdown" *ngIf="showResults && (searchResults || isSearching)">
+                        <div class="search-loader" *ngIf="isSearching">
+                            <div class="spinner"></div>
+                            Searching...
+                        </div>
+
+                        <div class="search-results-content" *ngIf="!isSearching && searchResults">
+                            <div class="no-results" *ngIf="searchResults.count === 0">
+                                No matches found for "{{searchQuery}}"
+                            </div>
+
+                            <!-- Services -->
+                            <div class="result-section" *ngIf="searchResults.services?.length">
+                                <h4 class="section-title">Services</h4>
+                                <div class="result-item" *ngFor="let s of searchResults.services"
+                                    (click)="clearSearch()" [routerLink]="['/admin/services']">
+                                    <span class="material-symbols-outlined">category</span>
+                                    <span class="item-name">{{s.serviceName}}</span>
+                                </div>
+                            </div>
+
+                            <!-- Shops -->
+                            <div class="result-section" *ngIf="searchResults.shops?.length">
+                                <h4 class="section-title">Shops</h4>
+                                <div class="result-item" *ngFor="let s of searchResults.shops" (click)="clearSearch()"
+                                    [routerLink]="['/admin/shop']">
+                                    <span class="material-symbols-outlined">storefront</span>
+                                    <span class="item-name">{{s.shopName}}</span>
+                                </div>
+                            </div>
+
+                            <!-- Orders -->
+                            <div class="result-section" *ngIf="searchResults.orders?.length">
+                                <h4 class="section-title">Orders</h4>
+                                <div class="result-item" *ngFor="let o of searchResults.orders" (click)="clearSearch()"
+                                    [routerLink]="['/admin/orders']">
+                                    <span class="material-symbols-outlined">receipt_long</span>
+                                    <div class="item-details">
+                                        <span class="item-name">Order #{{o.id}}</span>
+                                        <span class="item-sub">{{o.customer?.name || 'Walk-in'}}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Feedback -->
+                            <div class="result-section" *ngIf="searchResults.feedback?.length">
+                                <h4 class="section-title">Feedback</h4>
+                                <div class="result-item" *ngFor="let f of searchResults.feedback"
+                                    (click)="clearSearch()" [routerLink]="['/admin/feedback']">
+                                    <span class="material-symbols-outlined">reviews</span>
+                                    <div class="item-details">
+                                        <span class="item-name">{{f.comment | slice:0:30}}...</span>
+                                        <span class="item-sub">{{f.userId?.name || f.userId?.firstName}}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Payments -->
+                            <div class="result-section" *ngIf="searchResults.payments?.length">
+                                <h4 class="section-title">Payments</h4>
+                                <div class="result-item" *ngFor="let p of searchResults.payments"
+                                    (click)="clearSearch()" [routerLink]="['/admin/payment']">
+                                    <span class="material-symbols-outlined">payments</span>
+                                    <div class="item-details">
+                                        <span class="item-name">₹{{p.finalAmount}} - {{p.paymentStatus}}</span>
+                                        <span class="item-sub">{{p.userId?.name || p.userId?.firstName}}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Users -->
+                            <div class="result-section" *ngIf="searchResults.users?.length">
+                                <h4 class="section-title">Users</h4>
+                                <div class="result-item" *ngFor="let u of searchResults.users" (click)="clearSearch()"
+                                    [routerLink]="['/admin/customers']">
+                                    <span class="material-symbols-outlined">person</span>
+                                    <div class="item-details">
+                                        <span class="item-name">{{u.name || (u.firstName + ' ' + u.lastName)}}</span>
+                                        <span class="item-sub">{{u.email}}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="nav-divider"></div>
                 <button (click)="themeService.toggleTheme()" class="header-theme-toggle"
@@ -58,7 +151,7 @@
                         {{ themeService.theme() === 'light' ? 'dark_mode' : 'light_mode' }}
                     </span>
                 </button>
-                <button class="icon-btn" title="Settings">
+                <button class="icon-btn" title="Settings" routerLink="/admin/settings">
                     <span class="material-symbols-outlined">settings</span>
                 </button>
                 <button class="icon-btn" title="Notifications">

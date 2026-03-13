@@ -14,7 +14,9 @@ export class FeedbackComponent implements OnInit {
     loading: boolean = true;
     error: string | null = null;
 
-    constructor(private authService: AuthService) { }
+    constructor(
+        private authService: AuthService
+    ) { }
 
     ngOnInit(): void {
         this.fetchFeedbacks();
@@ -24,7 +26,7 @@ export class FeedbackComponent implements OnInit {
         this.loading = true;
         this.authService.getFeedbacks().subscribe({
             next: (response: any) => {
-                console.log('Feedbacks response:', response);
+                console.log('Feedbacks refreshed:', response);
                 this.feedbacks = response.data || [];
                 this.loading = false;
             },

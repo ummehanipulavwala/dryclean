@@ -239,6 +239,26 @@
     color: #64748b;
 }
 
+.status-badge[data-status="Pickup Done"] {
+    background: rgba(14, 165, 233, 0.15);
+    color: #0ea5e9;
+}
+
+.status-badge[data-status="Cancelled"] {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+.status-badge[data-status="Active"] {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+}
+
+.status-badge[data-status="Urgent"] {
+    background: rgba(244, 63, 94, 0.15);
+    color: #f43f5e;
+}
+
 /* Service Activity Feed */
 .service-feed {
     padding: 1.5rem;

@@ -9,10 +9,10 @@
                     Admin Panel
                 </div>
                 <h1 class="hero-title">Service Management</h1>
-                <p class="hero-subtitle">Define and manage the laundry services and pricing tiers on your platform.</p>
+                <p class="hero-subtitle">Define and manage the laundry services and categories on your platform.</p>
             </div>
             <div class="hero-right">
-                <button class="btn-refresh">
+                <button class="btn-refresh" (click)="toggleAddModal()">
                     <span class="material-symbols-outlined">add</span>
                     Add Service
                 </button>
@@ -22,26 +22,139 @@
 
     <div class="card">
         <div class="table-responsive">
-            <table class="data-table">
+            <table class="data-table modern-table">
                 <thead>
                     <tr>
+                        <th style="width: 80px; text-align: center;">Image</th>
                         <th>Service Name</th>
-                        <th>Price Range</th>
                         <th>Category</th>
-                        <th>Actions</th>
+                        <th>Description</th>
+                        <th style="width: 100px; text-align: center;">Status</th>
+                        <th style="text-align: right; width: 150px;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr *ngFor="let srv of services">
-                        <td class="font-bold">{{ srv.name }}</td>
-                        <td>{{ srv.price }}</td>
-                        <td>{{ srv.category }}</td>
-                        <td class="text-right">
-                            <button class="btn-action">Edit</button>
-                        </td>
+                        <!-- DISPLAY MODE -->
+                        <ng-container *ngIf="editingServiceId !== srv.serviceId">
+                            <td style="text-align: center;">
+                                <img [src]="srv.serviceImage ? 'http://localhost:3000' + srv.serviceImage : 'images/service_icon.png'"
+                                    alt="Service Icon" class="service-icon" />
+                            </td>
+                            <td class="font-bold">{{ srv.serviceName }}</td>
+                            <td>
+                                <span class="category-badge">{{ srv.category }}</span>
+                            </td>
+                            <td>{{ srv.description || 'No description' }}</td>
+                            <td style="text-align: center;">
+                                <span class="status-badge" [ngClass]="srv.status.toLowerCase()">{{ srv.status }}</span>
+                            </td>
+                            <td class="text-right">
+                                <div class="action-buttons">
+                                    <button class="btn-icon edit" title="Edit Service" (click)="startEdit(srv)">
+                                        <span class="material-symbols-outlined">edit</span>
+                                    </button>
+                                    <button class="btn-icon delete" title="Delete Service"
+                                        (click)="deleteService(srv.serviceId)">
+                                        <span class="material-symbols-outlined">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <!-- EDIT MODE -->
+                        <ng-container *ngIf="editingServiceId === srv.serviceId">
+                            <td style="text-align: center;">
+                                <div class="edit-image-wrapper">
+                                    <img [src]="editForm.serviceImage ? 'http://localhost:3000' + editForm.serviceImage : 'images/service_icon.png'"
+                                        alt="Service Icon" class="service-icon" />
+                                    <input type="file" (change)="onEditFileSelected($event)" class="file-input-overlay"
+                                        accept="image/*">
+                                    <span class="change-hint">Change</span>
+                                </div>
+                            </td>
+                            <td><input type="text" [(ngModel)]="editForm.serviceName" class="edit-input compact"></td>
+                            <td>
+                                <select [(ngModel)]="editForm.category" class="edit-select compact">
+                                    <option value="Dry Cleaning">Dry Cleaning</option>
+                                    <option value="Laundry">Laundry</option>
+                                    <option value="Ironing & Pressing">Ironing & Pressing</option>
+                                    <option value="Stain Removal">Stain Removal</option>
+                                </select>
+                            </td>
+                            <td>
+                                <textarea [(ngModel)]="editForm.description" class="edit-input compact" rows="2"
+                                    style="width: 100%;"></textarea>
+                            </td>
+                            <td style="text-align: center;">
+                                <span class="status-badge" [ngClass]="srv.status.toLowerCase()">{{ srv.status }}</span>
+                            </td>
+                            <td class="text-right">
+                                <div class="action-buttons">
+                                    <button class="btn-icon edit" title="Save" (click)="saveEdit(srv.serviceId)">
+                                        <span class="material-symbols-outlined">check</span>
+                                    </button>
+                                    <button class="btn-icon delete" title="Cancel" (click)="cancelEdit()">
+                                        <span class="material-symbols-outlined">close</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </ng-container>
                     </tr>
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- Add Service Modal -->
+    <div class="modal-overlay" *ngIf="showAddModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Service</h2>
+                <button class="btn-close" (click)="toggleAddModal()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <form (ngSubmit)="onSubmit()" #serviceForm="ngForm">
+                <div class="form-group">
+                    <label class="label">Service Name*</label>
+                    <input type="text" name="name" [(ngModel)]="newService.name" class="input-field"
+                        placeholder="e.g. Premium Dry Cleaning" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="label">Category*</label>
+                        <select name="category" [(ngModel)]="newService.category" class="input-field" required>
+                            <option value="">Select Category</option>
+                            <option value="Dry Clean">Dry Clean</option>
+                            <option value="Iron">Iron</option>
+                            <option value="Wash & Iron">Wash & Iron</option>
+                            <option value="Washing">Washing</option>
+                        </select>
+                    </div>
+                </div>
+
+
+                <div class="form-group">
+                    <label class="label">Description</label>
+                    <textarea name="description" [(ngModel)]="newService.description" class="input-field"
+                        placeholder="Describe the service details..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="label">Service Image</label>
+                    <input type="file" (change)="onFileSelected($event)" class="input-field" accept="image/*">
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" (click)="toggleAddModal()">Cancel</button>
+                    <button type="submit" class="btn-submit" [disabled]="isSubmitting || !serviceForm.valid">
+                        {{ isSubmitting ? 'Adding...' : 'Add Service' }}
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

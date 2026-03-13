@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../auth.service';
+import { ToastService } from '../toast.service';
 
 @Component({
   selector: 'app-signin',
@@ -20,7 +21,8 @@ export class SigninComponent {
   constructor(
     private formBuilder: FormBuilder,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private toastService: ToastService
   ) {
     this.signinForm = this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]],
@@ -53,14 +55,20 @@ export class SigninComponent {
       next: (response) => {
         console.log('Login successful', response);
         this.loading = false;
-        // Navigation after successful login
-        this.router.navigate(['/admin/customers']);
+
+        // Navigation after successful login based on role
+        this.toastService.success('Login successful! Welcome back.');
+        if (response.data && response.data.user && response.data.user.role === 'Admin') {
+          this.router.navigate(['/admin/dashboard']);
+        } else {
+          this.router.navigate(['/admin/customers']);
+        }
       },
       error: (err) => {
         console.error('Login failed:', err);
         this.loading = false;
         const errorMessage = err.error?.message || 'Invalid email or password. Please try again.';
-        alert(errorMessage);
+        this.toastService.error(errorMessage);
       }
     });
   }

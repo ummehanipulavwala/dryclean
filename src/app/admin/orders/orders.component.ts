@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../auth.service';
+import { ToastService } from '../../toast.service';
 
 interface StatCard {
     title: string;
@@ -68,14 +69,19 @@ export class OrdersComponent implements OnInit {
         { title: 'Revenue', value: '₹0', trend: 0, icon: '💰', color: '#a855f7' }
     ];
 
-    constructor(private authService: AuthService) { }
+    constructor(
+        private authService: AuthService,
+        private toastService: ToastService
+    ) { }
 
     ngOnInit(): void {
         this.fetchOrders();
     }
 
-    fetchOrders(): void {
-        this.isLoading = true;
+    fetchOrders(silent = false): void {
+        if (!silent) {
+            this.isLoading = true;
+        }
         this.error = null;
         this.authService.getOrderHistory().subscribe({
             next: (response) => {
@@ -85,12 +91,16 @@ export class OrdersComponent implements OnInit {
                 } else {
                     this.error = "Failed to load orders from server.";
                 }
-                this.isLoading = false;
+                if (!silent) {
+                    this.isLoading = false;
+                }
             },
             error: (err) => {
                 console.error('Error fetching orders:', err);
-                this.error = "Error fetching orders. Please check your connection.";
-                this.isLoading = false;
+                if (!silent) {
+                    this.error = "Error fetching orders. Please check your connection.";
+                    this.isLoading = false;
+                }
             }
         });
     }
@@ -129,24 +139,79 @@ export class OrdersComponent implements OnInit {
     saveEdit(id: string): void {
         if (!id) return;
 
-        // Clean up metadata before sending to backend
-        const { _id, __v, createdAt, updatedAt, ...updateData } = this.editForm;
+        const originalOrder = this.orders.find(o => o._id === id);
+        if (!originalOrder) return;
 
-        this.authService.updateOrder(id, updateData).subscribe({
-            next: (response) => {
-                if (response.success) {
-                    this.editingOrderId = null;
-                    this.fetchOrders();
-                } else {
-                    alert('Failed to update order: ' + (response.message || 'Unknown error'));
-                }
-            },
-            error: (err) => {
-                console.error('Update failed:', err);
-                const errorMsg = err.error?.message || err.message || 'Unknown error';
-                alert(`Error updating order: ${errorMsg}`);
+        const updateData = JSON.parse(JSON.stringify(this.editForm));
+
+        // 1. Remove metadata
+        delete updateData._id;
+        delete updateData.__v;
+        delete updateData.createdAt;
+        delete updateData.updatedAt;
+
+        // 2. Remove items (non-editable here)
+        delete updateData.items;
+
+        // 3. Extract IDs for references
+        if (updateData.customer && typeof updateData.customer === 'object') {
+            updateData.customer = updateData.customer._id;
+        }
+        if (updateData.shop && typeof updateData.shop === 'object') {
+            updateData.shop = updateData.shop._id;
+        }
+
+        // 4. Handle Date formatting
+        if (updateData.pickupSchedule && updateData.pickupSchedule.date) {
+            const dateStr = updateData.pickupSchedule.date;
+            const parts = dateStr.split('-');
+            if (parts.length === 3 && parts[2].length === 4) {
+                updateData.pickupSchedule.date = `${parts[2]}-${parts[1]}-${parts[0]}`;
             }
-        });
+        }
+
+        const finalizeUpdate = () => {
+            this.authService.updateOrder(id, updateData).subscribe({
+                next: (response) => {
+                    if (response.success) {
+                        this.toastService.success('Order saved');
+                        this.editingOrderId = null;
+                        this.fetchOrders(true); // Silent refresh to keep data in sync
+                    } else {
+                        this.toastService.error('Update failed: ' + (response.message || 'Unknown error'));
+                    }
+                },
+                error: (err) => {
+                    console.error('Update failed:', err);
+                    this.toastService.error(`Error saving order: ${err.error?.message || err.message}`);
+                }
+            });
+        };
+
+        // Check if customer name changed
+        const customerForm = this.editForm.customer;
+        const nameChanged = customerForm && (
+            customerForm.firstName !== originalOrder.customer.firstName ||
+            customerForm.lastName !== originalOrder.customer.lastName
+        );
+
+        if (nameChanged && customerForm._id) {
+            this.authService.updateUser(customerForm._id, {
+                firstName: customerForm.firstName,
+                lastName: customerForm.lastName
+            }).subscribe({
+                next: () => {
+                    console.log('Customer name persistent update successful');
+                    finalizeUpdate();
+                },
+                error: (err) => {
+                    console.error('Customer update failed:', err);
+                    finalizeUpdate(); // Still try to update the order status
+                }
+            });
+        } else {
+            finalizeUpdate();
+        }
     }
 
     deleteOrder(id: string): void {
@@ -156,14 +221,15 @@ export class OrdersComponent implements OnInit {
             this.authService.deleteOrder(id).subscribe({
                 next: (response) => {
                     if (response.success) {
+                        this.toastService.success('Order deleted successfully');
                         this.fetchOrders();
                     } else {
-                        alert('Failed to delete order');
+                        this.toastService.error('Failed to delete order');
                     }
                 },
                 error: (err) => {
                     console.error('Delete failed:', err);
-                    alert('Error deleting order');
+                    this.toastService.error('Error deleting order');
                 }
             });
         }

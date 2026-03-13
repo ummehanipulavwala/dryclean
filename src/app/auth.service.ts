@@ -18,6 +18,9 @@ export class AuthService {
                 if (response.data && response.data.token) {
                     console.log('Storing token:', response.data.token);
                     localStorage.setItem(this.tokenKey, response.data.token);
+                    if (response.data.user && response.data.user.role) {
+                        localStorage.setItem('user_role', response.data.user.role);
+                    }
                 } else {
                     console.warn('Login response missing token. Full response:', response);
                 }
@@ -27,7 +30,8 @@ export class AuthService {
 
     getAllUsers(): Observable<any> {
         const token = localStorage.getItem(this.tokenKey);
-        console.log('Fetching all users with token:', token);
+        console.log('Sending token for getAllUsers:', token ? `length ${token.length}` : 'NONE');
+
         const headers = new HttpHeaders({
             'Authorization': `Bearer ${token}`
         });
@@ -86,6 +90,14 @@ export class AuthService {
         return this.http.get(`${this.baseUrl}/shop-details/admin`, { headers });
     }
 
+    getAllAdminServices(): Observable<any> {
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        return this.http.get(`${this.baseUrl}/services/admin/all`, { headers });
+    }
+
     adminCreateShop(shopData: any): Observable<any> {
         const token = localStorage.getItem(this.tokenKey);
         const headers = new HttpHeaders({
@@ -126,11 +138,60 @@ export class AuthService {
         return this.http.put(`${this.baseUrl}/shop-details/admin/${id}`, data, { headers });
     }
 
+    addService(formData: FormData): Observable<any> {
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        return this.http.post(`${this.baseUrl}/services`, formData, { headers });
+    }
+
+    getDashboardStats(): Observable<any> {
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        return this.http.get(`${this.baseUrl}/dashboard/stats`, { headers });
+    }
+
+    updateService(id: string, data: any): Observable<any> {
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        return this.http.put(`${this.baseUrl}/services/${id}`, data, { headers });
+    }
+
+    deleteService(id: string): Observable<any> {
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        return this.http.delete(`${this.baseUrl}/services/${id}`, { headers });
+    }
+
+    globalSearch(query: string): Observable<any> {
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        return this.http.get(`${this.baseUrl}/search?q=${query}`, { headers });
+    }
+
     logout(): void {
         localStorage.removeItem(this.tokenKey);
+        localStorage.removeItem('user_role');
     }
 
     isLoggedIn(): boolean {
         return !!localStorage.getItem(this.tokenKey);
+    }
+
+    getUserRole(): string | null {
+        return localStorage.getItem('user_role');
+    }
+
+    isAdmin(): boolean {
+        return this.getUserRole() === 'Admin';
     }
 }
