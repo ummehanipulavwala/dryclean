@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../auth.service';
@@ -44,7 +44,8 @@ export class ShopComponent implements OnInit {
 
     constructor(
         private authService: AuthService,
-        private toastService: ToastService
+        private toastService: ToastService,
+        private cdr: ChangeDetectorRef
     ) { }
 
     ngOnInit(): void {
@@ -52,12 +53,17 @@ export class ShopComponent implements OnInit {
         this.loadAllServices();
     }
 
+
     loadAllServices(): void {
         this.authService.getAllAdminServices().subscribe({
             next: (res) => {
                 this.allServices = res.data.services;
+                this.cdr.detectChanges();
             },
-            error: (err) => console.error('Error fetching services:', err)
+            error: (err) => {
+                console.error('Error fetching services:', err);
+                this.cdr.detectChanges();
+            }
         });
     }
 
@@ -71,10 +77,12 @@ export class ShopComponent implements OnInit {
                     this.error = response.message || 'Failed to fetch shops';
                 }
                 this.loading = false;
+                this.cdr.detectChanges();
             },
             error: (err) => {
                 this.error = 'Failed to load shops. Please try again later.';
                 this.loading = false;
+                this.cdr.detectChanges();
             }
         });
     }
@@ -130,16 +138,18 @@ export class ShopComponent implements OnInit {
                 if (response.success) {
                     this.toastService.success('Shop created successfully!');
                     this.closeAddForm();
-                    this.loadShops(); // Refresh the list
+                    this.loadShops();
                 } else {
                     this.toastService.error(response.message || 'Error creating shop');
                 }
                 this.isSubmitting = false;
+                this.cdr.detectChanges();
             },
             error: (err) => {
                 console.error('Error creating shop:', err);
                 this.toastService.error(err.error?.message || 'Failed to create shop account');
                 this.isSubmitting = false;
+                this.cdr.detectChanges();
             }
         });
     }
@@ -148,7 +158,7 @@ export class ShopComponent implements OnInit {
         this.editingShopId = shop.id || shop._id;
         this.editForm = {
             ...shop,
-            services: shop.services ? shop.services.map((s: any) => s._id || s.id || s) : []
+            services: shop.services ? shop.services.map((s: any) => s.serviceId?._id || s.serviceId || s._id || s.id || s) : []
         };
         this.isEditingShop = true;
     }
@@ -198,11 +208,13 @@ export class ShopComponent implements OnInit {
                 } else {
                     this.toastService.error('Failed to update shop: ' + (response.message || 'Unknown error'));
                 }
+                this.cdr.detectChanges();
             },
             error: (err) => {
                 console.error('Update failed:', err);
                 const errorMsg = err.error?.message || err.message || 'Unknown error';
                 this.toastService.error(`Error updating shop: ${errorMsg}`);
+                this.cdr.detectChanges();
             }
         });
     }

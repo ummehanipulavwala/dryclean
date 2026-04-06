@@ -54,6 +54,22 @@ export class AuthService {
         return this.http.get(`${this.baseUrl}/payments`, { headers });
     }
 
+    updateSettlementStatus(id: string, status: string): Observable<any> {
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        return this.http.patch(`${this.baseUrl}/payments/${id}/settlement`, { status }, { headers });
+    }
+
+    deletePayment(id: string): Observable<any> {
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        return this.http.delete(`${this.baseUrl}/payments/${id}`, { headers });
+    }
+
     deleteUser(id: string): Observable<any> {
         const token = localStorage.getItem(this.tokenKey);
         const headers = new HttpHeaders({
@@ -79,7 +95,11 @@ export class AuthService {
     }
 
     getFeedbacks(): Observable<any> {
-        return this.http.get(`${this.baseUrl}/feedback`);
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        return this.http.get(`${this.baseUrl}/feedback`, { headers });
     }
 
     getAdminShops(): Observable<any> {
@@ -120,6 +140,14 @@ export class AuthService {
             'Authorization': `Bearer ${token}`
         });
         return this.http.put(`${this.baseUrl}/orders/${id}`, data, { headers });
+    }
+
+    assignDelivery(orderId: string, deliveryPersonId: string): Observable<any> {
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        return this.http.put(`${this.baseUrl}/orders/assign-delivery`, { orderId, deliveryPersonId }, { headers });
     }
 
     deleteShop(id: string): Observable<any> {
@@ -176,6 +204,43 @@ export class AuthService {
             'Authorization': `Bearer ${token}`
         });
         return this.http.get(`${this.baseUrl}/search?q=${query}`, { headers });
+    }
+
+    // Delivery API Methods
+    getAllDeliveryPersons(): Observable<any> {
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        return this.http.get(`${this.baseUrl}/delivery/all?t=${new Date().getTime()}`, { headers });
+    }
+
+    createDeliveryPerson(formData: FormData): Observable<any> {
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        return this.http.post(`${this.baseUrl}/delivery/create`, formData, { headers });
+    }
+
+    updateDeliveryPerson(id: string, data: any): Observable<any> {
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        // Check if data is FormData or regular object
+        if (data instanceof FormData) {
+            return this.http.put(`${this.baseUrl}/delivery/update/${id}`, data, { headers });
+        }
+        return this.http.put(`${this.baseUrl}/delivery/update/${id}`, data, { headers });
+    }
+
+    deleteDeliveryPerson(id: string): Observable<any> {
+        const token = localStorage.getItem(this.tokenKey);
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+        return this.http.delete(`${this.baseUrl}/delivery/delete/${id}`, { headers });
     }
 
     logout(): void {

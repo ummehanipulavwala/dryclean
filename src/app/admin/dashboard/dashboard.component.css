@@ -259,48 +259,119 @@
     color: #f43f5e;
 }
 
-/* Service Activity Feed */
-.service-feed {
+/* Partner Shops List */
+.shops-card .card-header.highlight {
+    background: rgba(99, 102, 241, 0.03);
+}
+
+.badge-count {
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    padding: 0.25rem 0.6rem;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.shops-list {
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.25rem;
 }
 
-.service-row {
+.shop-item-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-radius: 12px;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+}
+
+.shop-item-row:hover {
+    background: var(--bg-input);
+    border-color: var(--border-base);
+}
+
+.shop-icon {
+    width: 42px;
+    height: 42px;
+    background: var(--bg-soft);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.shop-info {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.15rem;
 }
 
-.srv-info {
+.shop-name {
+    font-size: 0.925rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0;
+}
+
+.shop-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.shop-status {
     display: flex;
-    justify-content: space-between;
     align-items: center;
 }
 
-.srv-label {
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: var(--text-main);
-}
-
-.srv-data {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--primary);
-}
-
-.progress-track {
+.dot {
+    width: 8px;
     height: 8px;
-    background: var(--bg-input);
-    border-radius: 99px;
-    overflow: hidden;
+    background: #94a3b8;
+    border-radius: 50%;
+    position: relative;
 }
 
-.progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--primary), #8b5cf6);
-    border-radius: 99px;
-    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+.dot.active {
+    background: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+}
+
+.card-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border-base);
+    text-align: center;
+}
+
+.btn-link {
+    background: transparent;
+    border: none;
+    color: var(--primary);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.btn-link:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+}
+
+.no-data {
+    padding: 2rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-style: italic;
 }

@@ -60,7 +60,7 @@
         <div class="card recent-orders">
             <div class="card-header">
                 <h3 class="card-title">Recent Orders</h3>
-                <button class="btn-ghost">View All</button>
+                <button class="btn-ghost" routerLink="/admin/orders">View All</button>
             </div>
             <div class="table-responsive">
                 <table class="modern-table">
@@ -92,24 +92,37 @@
             </div>
         </div>
 
-        <!-- Right Side: Theme & popular Services -->
+        <!-- Right Side: Partner Shops -->
         <div class="side-content">
-            <!-- Popular Services -->
-
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Popular Services</h3>
+            <div class="card shops-card">
+                <div class="card-header highlight">
+                    <h3 class="card-title">Shops</h3>
+                    <span class="badge-count">{{ shopsData.length }} Active</span>
                 </div>
-                <div class="service-feed">
-                    <div *ngFor="let srv of popularServices" class="service-row">
-                        <div class="srv-info">
-                            <span class="srv-label">{{ srv.name }}</span>
-                            <span class="srv-data">{{ srv.percent }}%</span>
+                <div class="shops-list">
+                    <div *ngIf="isLoading" class="list-skeleton">
+                        <div *ngFor="let i of [1,2,3]" class="skeleton-row"></div>
+                    </div>
+
+                    <div *ngFor="let shop of shopsData" class="shop-item-row">
+                        <div class="shop-icon">
+                            <span class="material-symbols-outlined">storefront</span>
                         </div>
-                        <div class="progress-track">
-                            <div class="progress-fill" [style.width]="srv.percent + '%'"></div>
+                        <div class="shop-info">
+                            <h4 class="shop-name">{{ shop.name }}</h4>
+                            <p class="shop-meta">{{ shop.owner }} • {{ shop.location }}</p>
+                        </div>
+                        <div class="shop-status">
+                            <span class="dot" [class.active]="shop.status === 'Active'"></span>
                         </div>
                     </div>
+
+                    <div class="no-data" *ngIf="!isLoading && shopsData.length === 0">
+                        No partner shops registered yet.
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn-link" routerLink="/admin/shop">Manage All Shops</button>
                 </div>
             </div>
         </div>

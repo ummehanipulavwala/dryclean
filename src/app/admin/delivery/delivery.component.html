@@ -1,0 +1,173 @@
+<div class="page-container">
+    <header class="page-hero">
+        <div class="hero-bg-orb orb-1"></div>
+        <div class="hero-bg-orb orb-2"></div>
+        <div class="hero-content">
+            <div class="hero-left">
+                <div class="hero-badge">
+                    <span class="material-symbols-outlined">local_shipping</span>
+                    Logistics
+                </div>
+                <h1 class="hero-title">Delivery</h1>
+                <p class="hero-subtitle">Manage your delivery team, track performance, and monitor availability.</p>
+            </div>
+            <div class="hero-right">
+                <button type="button" class="btn-refresh" [disabled]="isRefreshing"
+                    (click)="fetchDeliveryPersons(); $event.preventDefault()">
+                    <span class="material-symbols-outlined" [class.spin]="isRefreshing">refresh</span>
+                    {{ isRefreshing ? 'Syncing...' : 'Refresh' }}
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="stats-grid">
+        <div class="stat-card" *ngFor="let stat of stats">
+            <div class="stat-card-accent" [style.background]="stat.color"></div>
+            <div class="stat-top">
+                <div class="stat-icon-box" [style.color]="stat.color">
+                    <span class="material-symbols-outlined">{{stat.icon}}</span>
+                </div>
+            </div>
+            <div class="stat-body">
+                <span class="stat-value">{{stat.value}}</span>
+                <span class="stat-label">{{stat.title}}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Manage Delivery Team</h2>
+            <button class="btn-primary" (click)="openAddModal()">
+                <span class="material-symbols-outlined">add</span>
+                Add Delivery Person
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <div *ngIf="isLoading" class="loading-state">
+                <div class="loader"></div>
+                <p>Fetching team data...</p>
+            </div>
+
+            <div *ngIf="error" class="error-state">
+                <span class="material-symbols-outlined">error</span>
+                <p>{{ error }}</p>
+                <button class="btn-ghost" (click)="fetchDeliveryPersons()">Retry</button>
+            </div>
+
+            <table class="modern-table" *ngIf="!isLoading && !error">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone Number</th>
+                        <th>Assigned</th>
+                        <th>Completed</th>
+                        <th>Rating</th>
+                        <th>Status</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let person of deliveryPersons">
+                        <td>
+                            <div class="entity-cell">
+                                <img [src]="person.profileImage ? 'http://localhost:3000' + person.profileImage : 'images/default-avatar.png'"
+                                    class="entity-avatar" alt="Avatar">
+                                <div class="entity-info">
+                                    <span class="entity-name">{{person.name}}</span>
+                                    <span class="entity-id">{{person.deliveryId}}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{person.phone}}</td>
+                        <td>
+                            <span class="font-bold">{{person.assignedOrders}}</span>
+                        </td>
+                        <td>
+                            <span class="font-bold">{{person.completedDeliveries}}</span>
+                        </td>
+                        <td>
+                            <div class="status-badge" style="background: rgba(251, 191, 36, 0.1); color: #b45309;">
+                                ⭐ {{person.rating}}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge" [attr.data-status]="person.status">
+                                <span class="dot"></span>
+                                {{person.status}}
+                            </span>
+                        </td>
+                        <td class="text-right">
+                            <div class="action-group">
+                                <button class="icon-action-btn edit" (click)="editPerson(person)">
+                                    <span class="material-symbols-outlined">edit</span>
+                                </button>
+                                <button class="icon-action-btn delete" (click)="deletePerson(person._id)">
+                                    <span class="material-symbols-outlined">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr *ngIf="deliveryPersons.length === 0">
+                        <td colspan="7" class="empty-state-container">
+                            <span class="material-symbols-outlined">person_off</span>
+                            <p>No delivery personnel found.</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal-overlay" *ngIf="showAddModal" (click)="closeModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2 class="card-title">{{editingId ? 'Edit Personnel' : 'Add New Personnel'}}</h2>
+                <button class="btn-icon" (click)="closeModal()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="image-upload-container">
+                    <img [src]="imagePreview || 'images/default-avatar.png'" class="image-preview">
+                    <div class="upload-btn-wrapper">
+                        <button class="btn-upload">Change Photo</button>
+                        <input type="file" (change)="onFileSelected($event)" accept="image/*" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" [(ngModel)]="formData.name" class="form-input" placeholder="Enter name">
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" [(ngModel)]="formData.phone" class="form-input" placeholder="10-digit number">
+                </div>
+
+                <div class="form-group">
+                    <label>Email (Optional)</label>
+                    <input type="email" [(ngModel)]="formData.email" class="form-input" placeholder="email@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select [(ngModel)]="formData.status" class="form-input">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-ghost" (click)="closeModal()">Cancel</button>
+                <button class="btn-primary" (click)="submitForm()" [disabled]="isSubmitting">
+                    {{isSubmitting ? 'Saving...' : 'Save Changes'}}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

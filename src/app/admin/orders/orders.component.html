@@ -80,6 +80,7 @@
                             <th>Pickup Address</th>
                             <th>Status</th>
                             <th>Total</th>
+                            <th>Assign Delivery</th>
                             <th class="text-right">Actions</th>
                         </tr>
                     </thead>
@@ -113,6 +114,74 @@
                                     </span>
                                 </td>
                                 <td class="amount"><strong>₹{{ order.totalAmount }}</strong></td>
+                                <td>
+                                    <!-- NOT ASSIGNED -->
+                                    <ng-container *ngIf="!order.deliveryPersonName">
+                                        <!-- Show Dropdown ONLY if Completed -->
+                                        <div class="delivery-assign-box" *ngIf="order.orderStatus === 'Completed'">
+                                            <select [(ngModel)]="selectedDeliveryPersonIds[order._id]"
+                                                class="assign-select">
+                                                <option value="" disabled selected>Select Person</option>
+                                                <option *ngFor="let p of deliveryPersons" [value]="p._id">{{p.name}}
+                                                </option>
+                                            </select>
+                                            <button class="btn-assign"
+                                                [disabled]="isAssigning[order._id] || !selectedDeliveryPersonIds[order._id]"
+                                                (click)="onAssignDelivery(order._id)">
+                                                <span class="material-symbols-outlined"
+                                                    *ngIf="!isAssigning[order._id]">send</span>
+                                                <div class="mini-loader" *ngIf="isAssigning[order._id]"></div>
+                                                {{ isAssigning[order._id] ? 'Sending...' : 'Sync & Notify' }}
+                                            </button>
+                                        </div>
+
+                                        <!-- Show Placeholder otherwise -->
+                                        <div class="delivery-placeholder" *ngIf="order.orderStatus !== 'Completed'">
+                                            <span class="text-muted small" style="color: #64748b; font-weight: 500;">Not
+                                                Assigned</span>
+                                        </div>
+                                    </ng-container>
+
+                                    <!-- ALREADY ASSIGNED -->
+                                    <ng-container *ngIf="order.deliveryPersonName">
+                                        <!-- For Delivered just show plain text as requested -->
+                                        <div *ngIf="order.orderStatus === 'Delivered'"
+                                            style="color: #10b981; font-weight: 600; display: flex; align-items: center; gap: 4px; font-size: 0.9rem;">
+                                            <span class="material-symbols-outlined"
+                                                style="font-size: 1.1rem;">check_circle</span>
+                                            {{ order.deliveryPersonName }}
+                                        </div>
+
+                                        <!-- For Completed (or others) show the assigned box with notify button -->
+                                        <div class="delivery-assigned-container"
+                                            *ngIf="order.orderStatus !== 'Delivered'">
+                                            <div class="delivery-assigned-header" *ngIf="!order.isNotified">
+                                                <span
+                                                    class="material-symbols-outlined assigned-icon">person_check</span>
+                                                <div class="assigned-details">
+                                                    <span class="assigned-label">Assigned to:</span>
+                                                    <strong class="assigned-name">{{ order.deliveryPersonName
+                                                        }}</strong>
+                                                </div>
+                                            </div>
+
+                                            <!-- Notify button passes the stored deliveryPerson -->
+                                            <button class="btn-compact-notify" *ngIf="!order.isNotified"
+                                                (click)="onNotifyDelivery(order)" [disabled]="isAssigning[order._id]">
+                                                <span class="material-symbols-outlined">send</span>
+                                                Notify Person
+                                            </button>
+
+                                            <!-- Message Sent Confirmation -->
+                                            <div *ngIf="order.isNotified"
+                                                style="margin-top: 8px; font-size: 0.85rem; color: #10b981; display: flex; align-items: center; gap: 4px; font-weight: 500; padding: 4px 8px; background: #ecfdf5; border-radius: 6px;">
+                                                <span class="material-symbols-outlined"
+                                                    style="font-size: 1rem;">mark_email_read</span>
+                                                the delivery person is assigned with {{ order.deliveryPersonName }}
+                                            </div>
+                                        </div>
+                                    </ng-container>
+                                </td>
                                 <td class="text-right">
                                     <div class="action-group">
                                         <button class="icon-action-btn edit" title="Edit Order"
@@ -145,13 +214,12 @@
                                 <td>
                                     <select [(ngModel)]="editForm.orderStatus" class="edit-input">
                                         <option value="Pending">Pending</option>
-                                        <option value="Active">Active</option>
-                                        <option value="Processing">Processing</option>
                                         <option value="Completed">Completed</option>
                                         <option value="Delivered">Delivered</option>
                                     </select>
                                 </td>
                                 <td><input type="number" [(ngModel)]="editForm.totalAmount" class="edit-input"></td>
+                                <td><!-- Assign Delivery Spacer --></td>
                                 <td class="text-right">
                                     <div class="action-group">
                                         <button class="icon-action-btn save" title="Save" (click)="saveEdit(order._id)">

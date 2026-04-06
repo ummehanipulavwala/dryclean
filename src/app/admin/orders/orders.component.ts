@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../auth.service';
@@ -25,6 +25,8 @@ interface OrderItem {
 }
 
 interface Order {
+    deliveryPersonName: any;
+    deliveryPerson?: any;
     _id: string;
     customer: {
         firstName: string;
@@ -40,6 +42,7 @@ interface Order {
     deliveryAddress: string;
     orderStatus: string;
     totalAmount: number;
+    isNotified?: boolean;
     createdAt: string;
 }
 
@@ -57,6 +60,10 @@ export class OrdersComponent implements OnInit {
     error: string | null = null;
     editingOrderId: string | null = null;
     editForm: any = {};
+    deliveryPersons: any[] = [];
+    selectedDeliveryPersonIds: { [key: string]: string } = {};
+    isAssigning: { [key: string]: boolean } = {};
+    notifiedStatus: { [key: string]: boolean } = {};
 
     today: string = new Date().toLocaleDateString('en-US', {
         weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
@@ -71,12 +78,15 @@ export class OrdersComponent implements OnInit {
 
     constructor(
         private authService: AuthService,
-        private toastService: ToastService
+        private toastService: ToastService,
+        private cdr: ChangeDetectorRef
     ) { }
 
     ngOnInit(): void {
         this.fetchOrders();
+        this.fetchDeliveryPersons();
     }
+
 
     fetchOrders(silent = false): void {
         if (!silent) {
@@ -94,6 +104,7 @@ export class OrdersComponent implements OnInit {
                 if (!silent) {
                     this.isLoading = false;
                 }
+                this.cdr.detectChanges();
             },
             error: (err) => {
                 console.error('Error fetching orders:', err);
@@ -101,6 +112,7 @@ export class OrdersComponent implements OnInit {
                     this.error = "Error fetching orders. Please check your connection.";
                     this.isLoading = false;
                 }
+                this.cdr.detectChanges();
             }
         });
     }
@@ -176,7 +188,7 @@ export class OrdersComponent implements OnInit {
                     if (response.success) {
                         this.toastService.success('Order saved');
                         this.editingOrderId = null;
-                        this.fetchOrders(true); // Silent refresh to keep data in sync
+                        this.fetchOrders();
                     } else {
                         this.toastService.error('Update failed: ' + (response.message || 'Unknown error'));
                     }
@@ -233,5 +245,75 @@ export class OrdersComponent implements OnInit {
                 }
             });
         }
+    }
+
+    fetchDeliveryPersons(): void {
+        this.authService.getAllDeliveryPersons().subscribe({
+            next: (response) => {
+                if (response.success && response.data) {
+                    this.deliveryPersons = response.data.filter((p: any) => p.status === 'Active');
+                }
+                this.cdr.detectChanges();
+            },
+            error: (err) => {
+                console.error('Error fetching delivery persons:', err);
+                this.cdr.detectChanges();
+            }
+        });
+    }
+
+    onAssignDelivery(orderId: string): void {
+        const deliveryPersonId = this.selectedDeliveryPersonIds[orderId];
+        if (!deliveryPersonId) {
+            this.toastService.error('Please select a delivery person');
+            return;
+        }
+
+        this.isAssigning[orderId] = true;
+        this.authService.assignDelivery(orderId, deliveryPersonId).subscribe({
+            next: (response) => {
+                if (response.success) {
+                    this.toastService.success('Delivery person assigned and notified');
+                    this.fetchOrders();
+                } else {
+                    this.toastService.error(response.message || 'Assignment failed');
+                    this.isAssigning[orderId] = false;
+                }
+            },
+            error: (err) => {
+                console.error('Assignment error:', err);
+                this.toastService.error('Error assigning delivery person');
+                this.isAssigning[orderId] = false;
+            }
+        });
+    }
+
+    // Called when clicking Notify on an already-assigned order
+    onNotifyDelivery(order: Order): void {
+        const orderId = order._id;
+        // The backend model uses 'deliveryPerson' which gives us the ObjectId
+        const deliveryPersonId = order.deliveryPerson?._id || order.deliveryPerson;
+        if (!deliveryPersonId) {
+            this.toastService.error('No delivery person assigned to this order');
+            return;
+        }
+
+        this.isAssigning[orderId] = true;
+        this.authService.assignDelivery(orderId, deliveryPersonId).subscribe({
+            next: (response) => {
+                if (response.success) {
+                    this.toastService.success('Delivery person notified successfully');
+                    this.fetchOrders(true); // Refresh data from backend
+                } else {
+                    this.toastService.error(response.message || 'Notification failed');
+                }
+                this.isAssigning[orderId] = false;
+            },
+            error: (err) => {
+                console.error('Notify error:', err);
+                this.toastService.error('Error notifying delivery person');
+                this.isAssigning[orderId] = false;
+            }
+        });
     }
 }

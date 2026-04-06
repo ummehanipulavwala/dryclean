@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../../toast.service';
@@ -12,6 +12,7 @@ import { ToastService } from '../../toast.service';
 })
 export class SettingsComponent {
     private toastService = inject(ToastService);
+    private cdr = inject(ChangeDetectorRef);
 
     activeTab = 'general';
     settings = {
@@ -36,6 +37,7 @@ export class SettingsComponent {
         // Simulate API call
         setTimeout(() => {
             this.toastService.success('Settings updated successfully!');
+            this.cdr.detectChanges();
         }, 500);
     }
 }

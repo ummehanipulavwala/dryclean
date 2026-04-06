@@ -26,25 +26,38 @@
     </div>
 
     <div *ngIf="error" class="error-state">
-        <p>{{ error }}</p>
+        <p><strong>Error Details:</strong> {{ error }}</p>
         <button (click)="fetchFeedbacks()" class="retry-btn">Retry</button>
     </div>
 
-    <div *ngIf="!loading && !error" class="feedback-grid">
-        <div *ngFor="let fb of feedbacks" class="feedback-card">
-            <div class="fb-header">
-                <span class="fb-customer">{{ fb.userId?.name || (fb.userId?.firstName + ' ' + (fb.userId?.lastName ||
-                    '')) }}</span>
-                <span class="fb-date">{{ fb.createdAt | date:'yyyy-MM-dd' }}</span>
-            </div>
-            <div class="fb-rating">
-                <span *ngFor="let i of [1,2,3,4,5]" class="star" [class.filled]="i <= fb.rating">★</span>
-            </div>
-            <p class="fb-comment">"{{ fb.comment }}"</p>
+    <div *ngIf="!loading && !error && feedbacks.length > 0" class="results-container">
+        <!-- Simplified Header -->
+        <div class="results-header">
+            <span class="results-count">Showing total {{ feedbacks.length }} feedbacks</span>
         </div>
 
-        <div *ngIf="feedbacks.length === 0" class="no-data">
-            <p>No feedback available yet.</p>
+        <div class="feedback-grid">
+            <div *ngFor="let fb of feedbacks" class="feedback-card">
+                <div class="fb-header">
+                    <span class="fb-customer">
+                        {{
+                        fb.userId
+                        ? ((fb.userId.firstName || '') + ' ' + (fb.userId.lastName || '')).trim() || fb.userId.name ||
+                        'Anonymous Customer'
+                        : 'Deleted User'
+                        }}
+                    </span>
+                    <span class="fb-date">{{ fb.createdAt }}</span>
+                </div>
+                <div class="fb-rating">
+                    <span *ngFor="let i of [1,2,3,4,5]" class="star" [class.filled]="i <= fb.rating">★</span>
+                </div>
+                <p class="fb-comment">"{{ fb.comment }}"</p>
+            </div>
         </div>
+    </div>
+
+    <div *ngIf="!loading && !error && feedbacks.length === 0" class="no-data">
+        <p>No feedback available yet.</p>
     </div>
 </div>

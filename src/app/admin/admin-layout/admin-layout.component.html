@@ -29,6 +29,10 @@
                 <span class="material-symbols-outlined nav-icon">payments</span>
                 <span class="nav-label">Payment</span>
             </a>
+            <a routerLink="/admin/delivery" routerLinkActive="active" class="nav-item">
+                <span class="material-symbols-outlined nav-icon">local_shipping</span>
+                <span class="nav-label">Delivery</span>
+            </a>
             <a routerLink="/admin/feedback" routerLinkActive="active" class="nav-item">
                 <span class="material-symbols-outlined nav-icon">reviews</span>
                 <span class="nav-label">Feedback</span>
@@ -154,10 +158,43 @@
                 <button class="icon-btn" title="Settings" routerLink="/admin/settings">
                     <span class="material-symbols-outlined">settings</span>
                 </button>
-                <button class="icon-btn" title="Notifications">
+                <button class="icon-btn" title="Notifications" (click)="toggleNotifications(); $event.stopPropagation()">
                     <span class="material-symbols-outlined">notifications</span>
-                    <span class="badge"></span>
+                    <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
                 </button>
+
+                <!-- Notifications Dropdown -->
+                <div class="notifications-dropdown" *ngIf="showNotifications" (click)="$event.stopPropagation()">
+                    <div class="notch"></div>
+                    <div class="dropdown-header">
+                        <h3>Notifications</h3>
+                        <span class="count">{{ notifications.length }} recent</span>
+                    </div>
+                    
+                    <div class="notifications-list">
+                        <div class="no-notifications" *ngIf="notifications.length === 0">
+                            <span class="material-symbols-outlined">notifications_off</span>
+                            <p>No new notifications</p>
+                        </div>
+
+                        <div class="notification-item" *ngFor="let n of notifications" 
+                             [routerLink]="[n.route]" (click)="showNotifications = false">
+                            <div class="item-icon" [ngClass]="n.type.toLowerCase()">
+                                <span class="material-symbols-outlined">{{ n.icon }}</span>
+                            </div>
+                            <div class="item-body">
+                                <div class="item-title">{{ n.title }}</div>
+                                <div class="item-msg">{{ n.message }}</div>
+                                <div class="item-time">{{ getRelativeTime(n.time) }}</div>
+                            </div>
+                            <div class="unread-dot"></div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-footer">
+                        <a routerLink="/admin/dashboard" (click)="showNotifications = false">View Activity Dashboard</a>
+                    </div>
+                </div>
                 <button class="logout-btn" (click)="logout()">
                     <span class="material-symbols-outlined">logout</span>
                     Logout

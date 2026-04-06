@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../auth.service';
@@ -20,6 +20,8 @@ export class ServicesComponent implements OnInit {
 
     newService = {
         name: '',
+        subCategory: '',
+        price: 0,
         category: '',
         description: ''
     };
@@ -28,19 +30,25 @@ export class ServicesComponent implements OnInit {
 
     constructor(
         private authService: AuthService,
-        private toastService: ToastService
+        private toastService: ToastService,
+        private cdr: ChangeDetectorRef
     ) { }
 
     ngOnInit(): void {
         this.loadServices();
     }
 
+
     loadServices(): void {
         this.authService.getAllAdminServices().subscribe({
             next: (res) => {
                 this.services = res.data.services;
+                this.cdr.detectChanges();
             },
-            error: (err) => console.error('Error fetching services:', err)
+            error: (err) => {
+                console.error('Error fetching services:', err);
+                this.cdr.detectChanges();
+            }
         });
     }
 
@@ -69,6 +77,8 @@ export class ServicesComponent implements OnInit {
     resetForm(): void {
         this.newService = {
             name: '',
+            subCategory: '',
+            price: 0,
             category: '',
             description: ''
         };
@@ -85,6 +95,8 @@ export class ServicesComponent implements OnInit {
         this.isSubmitting = true;
         const formData = new FormData();
         formData.append('name', this.newService.name);
+        formData.append('subCategory', this.newService.subCategory);
+        formData.append('price', this.newService.price.toString());
         formData.append('category', this.newService.category);
         formData.append('description', this.newService.description);
         if (this.selectedFile) {
@@ -122,6 +134,8 @@ export class ServicesComponent implements OnInit {
 
         const formData = new FormData();
         formData.append('name', this.editForm.serviceName);
+        formData.append('subCategory', this.editForm.subCategory);
+        formData.append('price', this.editForm.price.toString());
         formData.append('description', this.editForm.description);
         formData.append('category', this.editForm.category);
         if (this.editFile) {

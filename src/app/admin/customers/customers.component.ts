@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../auth.service';
@@ -22,12 +22,14 @@ export class CustomersComponent implements OnInit {
     constructor(
         private authService: AuthService,
         private router: Router,
-        private toastService: ToastService
+        private toastService: ToastService,
+        private cdr: ChangeDetectorRef
     ) { }
 
     ngOnInit(): void {
         this.fetchCustomers();
     }
+
 
     fetchCustomers(): void {
         this.isLoading = true;
@@ -49,11 +51,13 @@ export class CustomersComponent implements OnInit {
                     });
 
                 this.isLoading = false;
+                this.cdr.detectChanges();
             },
             error: (err) => {
                 console.error('Error fetching customers:', err);
                 this.handleError(err);
                 this.isLoading = false;
+                this.cdr.detectChanges();
             }
         });
     }
@@ -92,12 +96,14 @@ export class CustomersComponent implements OnInit {
                 console.log('Update success:', response);
                 this.toastService.success('Customer updated successfully');
                 this.editingCustomerId = null;
-                this.fetchCustomers(); // Refresh list to show updated data
+                this.fetchCustomers(); // Reactive refresh
+                this.cdr.detectChanges();
             },
             error: (err) => {
                 console.error('Update failed. Full error:', err);
                 const errorMsg = err.error?.message || err.message || 'Unknown error';
                 this.toastService.error(`Failed to update customer: ${errorMsg}`);
+                this.cdr.detectChanges();
             }
         });
     }
@@ -114,7 +120,7 @@ export class CustomersComponent implements OnInit {
                 next: (response) => {
                     console.log('Delete success:', response);
                     this.toastService.success('Customer deleted successfully');
-                    this.fetchCustomers(); // Refresh list
+                    this.fetchCustomers(); // Reactive refresh
                 },
                 error: (err) => {
                     console.error('Delete failed. Full error:', err);

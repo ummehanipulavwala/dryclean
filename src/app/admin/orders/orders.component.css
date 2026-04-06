@@ -346,6 +346,11 @@
     overflow: hidden;
 }
 
+.table-responsive {
+    overflow-x: auto;
+    width: 100%;
+}
+
 .card-header {
     padding: 1.25rem 1.5rem;
     display: flex;
@@ -367,7 +372,7 @@
 }
 
 .modern-table th {
-    padding: 1rem 1.5rem;
+    padding: 0.75rem 1rem;
     background: var(--bg-input);
     font-size: 0.72rem;
     font-weight: 800;
@@ -379,7 +384,7 @@
 }
 
 .modern-table td {
-    padding: 1.25rem 1.5rem;
+    padding: 0.75rem 1rem;
     border-bottom: 1px solid var(--border-subtle);
     font-size: 0.875rem;
     color: var(--text-main);
@@ -410,6 +415,7 @@
 .address-cell span {
     display: -webkit-box;
     -webkit-line-clamp: 1;
+    line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
     max-width: 180px;
@@ -550,4 +556,165 @@
 .empty-state .material-symbols-outlined {
     font-size: 2.5rem;
     color: var(--text-muted);
+}
+
+/* Delivery Assign UI */
+.delivery-assign-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--bg-input);
+    padding: 0.35rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-base);
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.02);
+}
+
+.assign-select {
+    flex: 1;
+    padding: 0.45rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-base);
+    background: var(--bg-card);
+    font-size: 0.8rem;
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.assign-select:focus {
+    border-color: var(--primary);
+}
+
+.btn-assign {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+    color: white;
+    border: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+}
+
+.btn-assign:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+}
+
+.delivery-assigned-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 0.75rem;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.delivery-assigned-header {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.assigned-icon {
+    font-size: 1.4rem;
+    color: #10b981;
+    background: rgba(16, 185, 129, 0.1);
+    padding: 0.35rem;
+    border-radius: 10px;
+}
+
+.assigned-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.assigned-label {
+    font-size: 0.65rem;
+    color: #64748b;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.assigned-name {
+    font-size: 0.9rem;
+    color: #1e293b;
+    font-weight: 700;
+}
+
+.btn-compact-notify {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: #4f46e5;
+    color: white;
+    border: 1px solid #4f46e5;
+    padding: 0.5rem;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+}
+
+.btn-compact-notify:hover:not(:disabled) {
+    background: #4338ca;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+}
+
+.btn-compact-notify:disabled {
+    background: #94a3b8;
+    border-color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.btn-compact-notify .material-symbols-outlined {
+    font-size: 1rem;
+}
+
+.delivery-placeholder {
+    padding: 0.5rem;
+    text-align: center;
+    border: 1px dashed var(--border-base);
+    border-radius: 8px;
+    color: var(--text-muted);
+}
+
+.mini-loader {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: mini-spin 0.6s linear infinite;
+}
+
+@keyframes mini-spin {
+    to {
+        transform: rotate(360deg);
+    }
 }

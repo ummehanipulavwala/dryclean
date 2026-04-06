@@ -23,6 +23,31 @@
         </div>
     </header>
 
+    <div class="controls-row">
+        <div class="search-box">
+            <span class="material-symbols-outlined search-icon">search</span>
+            <input type="text" [(ngModel)]="searchQuery" placeholder="Search by Shop, Customer or Order #...">
+        </div>
+        <div class="filters-group">
+            <div class="filter-item">
+                <label>Payment Status</label>
+                <select [(ngModel)]="statusFilter">
+                    <option value="All">All Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Collected">Collected</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label>Settlement</label>
+                <select [(ngModel)]="settlementFilter">
+                    <option value="All">All Levels</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Settled">Settled</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
     <div class="card">
         <div class="table-responsive">
             <div *ngIf="isLoading" class="loading-state">
@@ -37,43 +62,139 @@
             <table class="data-table" *ngIf="!isLoading && !error">
                 <thead>
                     <tr>
-                        <th>Total Amount</th>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Shop</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Comm.</th>
+                        <th>Shop Rev.</th>
                         <th>Status</th>
-                        <th>Commission</th>
-                        <th>Shop Amount</th>
                         <th>Settlement</th>
-                        <th class="text-right">Action</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngIf="payments.length === 0">
-                        <td colspan="6" class="empty-row">
+                    <tr *ngIf="filteredPayments.length === 0">
+                        <td colspan="10" class="empty-row">
                             <span class="material-symbols-outlined">payments</span>
-                            No payments found.
+                            No matching payments found.
                         </td>
                     </tr>
-                    <tr *ngFor="let pay of payments">
+                    <tr *ngFor="let pay of filteredPayments">
+                        <td class="text-muted">{{ pay.createdAt?.split(' ')[0] }}</td>
+                        <td class="order-id">#{{ pay.orderId?._id?.toString().slice(-6) || 'N/A' }}</td>
+                        <td>
+                            <div class="user-info">
+                                <span class="user-name">{{ pay.userId?.firstName }} {{ pay.userId?.lastName }}</span>
+                                <span class="user-sub">{{ pay.userId?.phone }}</span>
+                            </div>
+                        </td>
+                        <td class="font-medium">{{ pay.shopId?.shopName || 'N/A' }}</td>
                         <td class="amount-cell">₹{{ pay.totalAmount?.toFixed(2) }}</td>
+                        <td class="text-muted small">₹{{ pay.platformCommissionAmount?.toFixed(2) }}</td>
+                        <td class="font-medium shop-rev">₹{{ pay.shopAmount?.toFixed(2) }}</td>
                         <td>
                             <span class="status-badge" [attr.data-status]="pay.paymentStatus">
                                 <span class="dot"></span>
                                 {{ pay.paymentStatus }}
                             </span>
                         </td>
-                        <td class="text-muted">₹{{ pay.platformCommissionAmount?.toFixed(2) }}</td>
-                        <td class="font-medium">₹{{ pay.shopAmount?.toFixed(2) }}</td>
                         <td>
-                            <span class="status-badge" [attr.data-status]="pay.settlementStatus">
+                            <select *ngIf="pay.settlementStatus !== 'Settled'" class="status-select" [(ngModel)]="pay.settlementStatus"
+                                (change)="onStatusChange(pay, pay.settlementStatus)">
+                                <option value="Pending">Pending</option>
+                                <option value="Settled">Settled</option>
+                            </select>
+                            <span *ngIf="pay.settlementStatus === 'Settled'" class="status-badge" data-status="Settled">
                                 <span class="dot"></span>
-                                {{ pay.settlementStatus }}
+                                Settled
                             </span>
                         </td>
-                        <td class="text-right">
-                            <button class="btn-action" (click)="viewDetails(pay)">View</button>
+                        <td class="text-right actions-cell">
+                            <button class="btn-icon view" title="View Details" (click)="viewDetails(pay)">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </button>
+                            <button class="btn-icon delete" title="Delete" (click)="onDelete(pay._id)">
+                                <span class="material-symbols-outlined">delete_forever</span>
+                            </button>
                         </td>
                     </tr>
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- Payment Details Modal -->
+    <div class="modal-overlay" *ngIf="isDetailsModalOpen" (click)="closeDetails()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <button class="close-btn" (click)="closeDetails()">&times;</button>
+            <div class="modal-body" *ngIf="selectedPayment">
+                <div class="modal-header-profile">
+                    <img [src]="getUserAvatar(selectedPayment.userId)"
+                        class="large-avatar" alt="Customer Profile"
+                        onerror="this.src='assets/default-avatar.png'">
+                    <div class="header-info">
+                        <h2>{{ selectedPayment.userId?.firstName || 'Unknown' }} {{ selectedPayment.userId?.lastName || 'Customer' }}</h2>
+                        <span class="role-badge">Customer Details</span>
+                    </div>
+                </div>
+
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">Email Address</span>
+                        <span class="detail-value">{{ selectedPayment.userId?.email || 'N/A' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Phone Number</span>
+                        <span class="detail-value">{{ selectedPayment.userId?.phone || 'Not Provided' }}</span>
+                    </div>
+                    <div class="detail-item full-width">
+                        <span class="detail-label">Shipping Address</span>
+                        <span class="detail-value" *ngIf="selectedPayment.userId?.address; else noAddress">
+                            {{ selectedPayment.userId?.address }}<br>
+                            {{ selectedPayment.userId?.city }}{{ selectedPayment.userId?.state ? ', ' + selectedPayment.userId?.state : '' }} {{
+                            selectedPayment.userId?.pincode ? '- ' + selectedPayment.userId?.pincode : '' }}
+                        </span>
+                        <ng-template #noAddress>
+                            <span class="detail-value text-muted">No address details available</span>
+                        </ng-template>
+                    </div>
+                </div>
+
+                <div class="order-summary-box">
+                    <div class="summary-header">
+                        <h3>Payment Breakdown</h3>
+                        <span class="order-tag">Order #{{ selectedPayment.orderId?._id?.toString().slice(-6) }}</span>
+                    </div>
+                    <div class="summary-content">
+                        <div class="summary-row">
+                            <span>Shop:</span>
+                            <strong>{{ selectedPayment.shopId?.shopName }}</strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>Payment Method:</span>
+                            <span class="method-tag">{{ selectedPayment.paymentMethod }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total Amount:</span>
+                            <span>₹{{ selectedPayment.totalAmount }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Commission ({{selectedPayment.platformCommissionPercent}}%):</span>
+                            <span class="text-danger">- ₹{{ selectedPayment.platformCommissionAmount }}</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Shop Payout:</span>
+                            <span class="highlight">₹{{ selectedPayment.shopAmount }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer-info">
+                    <span class="date-info">Record created on: {{ selectedPayment.createdAt }}</span>
+                </div>
+            </div>
         </div>
     </div>
 </div>

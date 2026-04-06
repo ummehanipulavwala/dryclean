@@ -27,6 +27,8 @@
                     <tr>
                         <th style="width: 80px; text-align: center;">Image</th>
                         <th>Service Name</th>
+                        <th>Sub-Category</th>
+                        <th>Price</th>
                         <th>Category</th>
                         <th>Description</th>
                         <th style="width: 100px; text-align: center;">Status</th>
@@ -42,6 +44,8 @@
                                     alt="Service Icon" class="service-icon" />
                             </td>
                             <td class="font-bold">{{ srv.serviceName }}</td>
+                            <td class="font-medium text-indigo-600">{{ srv.subCategory }}</td>
+                            <td class="font-bold text-emerald-600">₹{{ srv.price }}</td>
                             <td>
                                 <span class="category-badge">{{ srv.category }}</span>
                             </td>
@@ -74,6 +78,10 @@
                                 </div>
                             </td>
                             <td><input type="text" [(ngModel)]="editForm.serviceName" class="edit-input compact"></td>
+                            <td><input type="text" [(ngModel)]="editForm.subCategory" class="edit-input compact"
+                                    placeholder="e.g. Shirt"></td>
+                            <td><input type="number" [(ngModel)]="editForm.price" class="edit-input compact"
+                                    style="width: 80px;"></td>
                             <td>
                                 <select [(ngModel)]="editForm.category" class="edit-select compact">
                                     <option value="Dry Cleaning">Dry Cleaning</option>
@@ -124,6 +132,16 @@
                 </div>
 
                 <div class="form-row">
+                    <div class="form-group">
+                        <label class="label">Sub-Category*</label>
+                        <input type="text" name="subCategory" [(ngModel)]="newService.subCategory" class="input-field"
+                            placeholder="e.g. Tshirt, Shirt, Jeans" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="label">Price (₹)*</label>
+                        <input type="number" name="price" [(ngModel)]="newService.price" class="input-field"
+                            placeholder="e.g. 50" required min="0">
+                    </div>
                     <div class="form-group">
                         <label class="label">Category*</label>
                         <select name="category" [(ngModel)]="newService.category" class="input-field" required>
